@@ -1,10 +1,9 @@
 # Common brief — meta_<m>
 
-> Copy to `meta_m/COMMON_PROMPT.md` and fill the sections the search uses. With reduced context (the launcher's
-> default), this file, the agent's `DIRECTION.md` and `WORKER_RULES.md` are the worker's only project context, so
-> write rules it can act on, not the reasoning behind the plan. The launcher's own prompt covers `notes.md`,
-> `exchange.md`, `STATE.md` hand-offs, `.job` receipts, `STOP` and the final reply; in-session agents get the
-> applicable ones (`notes.md`, the final reply) from you instead.
+> Copy to `meta_m/COMMON_PROMPT.md` and fill the sections the search uses. Under the launcher's reduced context, this
+> file, the agent's `DIRECTION.md` and `WORKER_RULES.md` are the worker's only project context: write rules it can act
+> on, not the reasoning behind the plan. The launcher's prompt covers `notes.md`, `exchange.md`, `STATE.md` hand-offs,
+> `.job` receipts, `STOP` and the final reply; give in-session agents `notes.md` and the final reply yourself.
 
 ## Goal and decision rule
 <what the model is for; the decision rule verbatim from RUN_PLAN.md with its protocol version; the hard gates applied
@@ -18,15 +17,15 @@ the protocol. Rank variants through the harness. Diagnostic replay uses recorded
 exception and the proposals it influenced>
 
 ## Budget
-<this agent's candidate, screen or fit caps in the approved units, per attempt and in total; where the runtime
-reports usage, a soft guide for model calls per attempt and per session>
+<this agent's candidate, screen or fit caps in the approved units, per attempt and in total; where the runtime reports
+usage, a soft guide for model calls per attempt and per session>
 
 ## An attempt
 <one structural modification from the parent, or the assigned bounded control (a convergence, recalibration or
-execution comparison, whose gains are recorded as such, not as discoveries); screen first if fits are expensive; it
-is complete only with its outcome recorded through the harness (result or failure, short rationale) and no job
-pending, while a hand-off between sessions leaves state and receipts; continue from the better of attempt and parent
-or, in an exploratory direction, from a worse but valid candidate>
+execution comparison, whose gains are recorded as such, not as discoveries); screen first if fits are expensive,
+always through the harness's screen mode; it is complete only with its outcome recorded through the harness (result or
+failure, short rationale) and no job pending, while a hand-off between sessions leaves state and receipts; continue
+from the better of attempt and parent or, in an exploratory direction, from a worse but valid candidate>
 
 ## Waiting and context
 <the rules of `resources.md` §3 that a worker can act on, with the soft guide for ending a session>

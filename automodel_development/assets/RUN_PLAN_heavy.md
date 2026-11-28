@@ -1,7 +1,8 @@
 # Run plan — <project> (version <n>, <date>)
 
 > Heavy search. Copy to the project root as `RUN_PLAN.md`: the authoritative record of decisions. Mark each line
-> **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`); record approvals and later changes at the bottom.
+> **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`), table rows and plan items alike; record approvals
+> and later changes at the bottom.
 > Sections follow the order in which the user should check them: the key settings alone must let them judge each
 > part's size and cost without reading further.
 > Keep it to about 15 KB; settings in force stay in the table, superseded items move to the approvals list.
@@ -15,7 +16,7 @@ earlier ones to the approvals list.
 |---|---|---|
 | Search size | <M (or stop rule), S, I; expected candidate structures; screens and scored fits per attempt; fits per candidate, including nested optimization> | |
 | Agents | <runtime and execution mode; per direction: one-line task, model, effort; the pilot's and any helpers' (purpose, model, effort)> | |
-| Orchestrator | <model and effort of this session (recorded; the user's standing choice); any remote orchestrating session's> | |
+| Orchestrator | <model and effort of this session (the user's standing choice: mark it [user chose]); any remote orchestrating session's> | |
 | Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate per meta-iteration and in total; how it is enforced> | |
 | Compute and time | <fits and compute per allocation (setup, search, consolidation, final checks); wall-time limits and their kind; where computation runs> | |
 | Pauses and absences | <pause between meta-iterations (default on); unattended periods, the work queued and the idle time accepted> | |

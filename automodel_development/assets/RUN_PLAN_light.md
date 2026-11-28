@@ -1,7 +1,8 @@
 # Run plan — <project> (version <n>, <date>)
 
 > Light search. Copy to the project root as `RUN_PLAN.md`: the authoritative record of decisions. Mark each line
-> **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`); record approvals and later changes at the bottom.
+> **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`), table rows and plan items alike; record approvals
+> and later changes at the bottom.
 > Sections follow the order in which the user should check them: the key settings alone must let them judge the
 > search's size and cost without reading further.
 > Keep it to about 10 KB; settings in force stay in the table, superseded items move to the approvals list.
@@ -11,7 +12,7 @@
 |---|---|---|
 | Search size | <M (or stop rule), S, I; expected candidate structures; expected fits per candidate, including nested optimization> | |
 | Agents | <runtime; per direction: one-line task, model, effort; helpers: purpose, model, effort> | |
-| Orchestrator | <model and effort of this session (recorded; the user's standing choice)> | |
+| Orchestrator | <model and effort of this session (the user's standing choice: mark it [user chose])> | |
 | Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate; how it is enforced> | |
 | Compute and time | <candidate or fit cap per allocation; wall-time limit and its kind; where computation runs> | |
 | Pauses | <between meta-iterations (default off)> | |
