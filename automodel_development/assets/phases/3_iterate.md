@@ -92,10 +92,12 @@ target's own uncertainty, to set priorities, not to change the target. Respect t
 final-check allocation.
 
 Recommend the finalists and the primary candidate under the rule, with gate values and trade-offs, or the options if
-none is eligible (continue, change the requirement, or no eligible result). Changes to gates or the rule need
-approval, a new version and rescores; the original result is still reported. Report the score progression (plot),
-structural gains, usage, time and compute, and the cost of another meta-iteration, with a reasoned recommendation to
-finalise or to continue (with which directions and agents). Record "awaiting completion decision": go to Phase 4 only
-on explicit confirmation that the search is complete, and return to Setup (numbering on, the primary as incumbent)
-only on an explicit request to continue. Stop owned processes once their work has ended, reconcile queued jobs and
-record unresolved work. Update `CONTEXT.md`: finalists and primary (or none), files, budget and why the search ended.
+none is eligible (continue, change the requirement, or no eligible result). Changes to gates or the rule need approval,
+a new version and rescores; the original result is still reported. Report the score progression (plot), structural
+gains, usage, time and compute, and the cost of another meta-iteration, with a reasoned recommendation to finalise or to
+continue (with which directions and agents). If the last meta-iteration still improved the best eligible score by more
+than the tie tolerance, or a flexible reference shows large headroom, the search has not converged: say so, and weigh
+another meta-iteration's expected gain against its cost. Record "awaiting completion decision": go to Phase 4 only on
+explicit confirmation that the search is complete, and return to Setup (numbering on, the primary as incumbent) only on
+an explicit request to continue. Stop owned processes once their work has ended, reconcile queued jobs and record
+unresolved work. Update `CONTEXT.md`: finalists and primary (or none), files, budget and why the search ended.

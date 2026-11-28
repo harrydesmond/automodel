@@ -10,7 +10,9 @@ does not enumerate them).
   per-direction table in the message.
 - **In-session sub-agents:** the Agent tool, with each agent's `model` and `effort` as the approved plan sets them for
   its direction. Launch a meta-iteration's agents in one message, in the background; resume a stopped one with
-  SendMessage. The orchestrator is the session's model, chosen by the user (`/model`).
+  SendMessage. The orchestrator is the session's model, chosen by the user (`/model`). Sub-agents receive the
+  personal and project `CLAUDE.md` files, those in parent directories included, whatever their brief; their
+  transcripts (`subagents/*.jsonl`) show what each received.
 - **Harness-only fitting:** in-session workers have the orchestrator's shell access, so the rule rests on the brief.
   At each review, check this iteration's workers' executed commands (the session's `subagents/*.jsonl`) against
   harness admissions, inspect a called script whose purpose is unclear, and report confirmed exceptions or missing

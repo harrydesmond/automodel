@@ -37,17 +37,17 @@ This section is the one authority on approval, selection, completion, stopping a
   a changed objective or protocol, work outside the delegated authority, a material budget increase, an unresolved
   final trade-off, or completion. A skipped or partly answered question stays open; never settle it unseen.
 - **Key settings, never silent.** The user chooses what fixes the search's size and cost: M (meta-iterations, or the
-  stop rule), S (directions per meta-iteration), I (attempts per direction) and the expected number of candidate
-  structures; the runtime, model and effort of each direction and of any other agent the run starts (helpers, a remote
-  orchestrating session); the usage budget (their allowance, or that they decline to give it, and this run's share);
-  compute and wall-time limits. Open each approval request with one recommended configuration and its estimated usage,
-  and ask the user to accept or change it, with a question tool where one is callable, otherwise as a short numbered
-  list at the top of the message. Group directions that share settings. Agree setup helpers before starting them. A
-  setting shown only in the plan stays provisional. The orchestrator's own model and effort are the user's standing
-  choice: record them as far as the runtime shows them, and suggest a change only if clearly unsuitable, at a
-  checkpoint where a fresh session resumes. Heavy: choose S, I and each direction's model and effort again before
-  every meta-iteration, unless the user set them in advance for an unattended period. Light: fixed at approval; run to
-  completion.
+  stop rule), S (directions per meta-iteration), I (attempts per direction), the expected number of candidate structures
+  and the working mode (iterating agents or batch proposals); the runtime, model and effort of each direction and of any
+  other agent the run starts (helpers, a remote orchestrating session); the usage budget (their allowance, or that they
+  decline to give it, and this run's share); compute and wall-time limits. Open each approval request with one
+  recommended configuration, its estimated usage and why its size suits the search (`resources.md` §1), and ask the user
+  to accept or change it, with a question tool where one is callable, otherwise as a short numbered list at the top of
+  the message. Group directions that share settings. Agree setup helpers before starting them. A setting shown only in
+  the plan stays provisional. The orchestrator's own model and effort are the user's standing choice: record them as far
+  as the runtime shows them, and suggest a change only if clearly unsuitable, at a checkpoint where a fresh session
+  resumes. Heavy: choose S, I and each direction's model and effort again before every meta-iteration, unless the user
+  set them in advance for an unattended period. Light: fixed at approval; run to completion.
 - **Selection and completion.** Recommend the finalists and the primary candidate under the rule. A clear winner
   becomes the primary without asking; unresolved trade-offs, unmet requirements or changed claims go to the user;
   heavy searches report the finalists regardless. Phase 4 starts only on the user's explicit confirmation that the

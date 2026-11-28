@@ -15,7 +15,7 @@ earlier ones to the approvals list.
 | Setting | Value | Mark |
 |---|---|---|
 | Search size | <M (or stop rule), S, I; expected candidate structures; screens and scored fits per attempt; fits per candidate, including nested optimization> | |
-| Agents | <runtime and execution mode; per direction: one-line task, model, effort; the pilot's and any helpers' (purpose, model, effort)> | |
+| Agents | <runtime, execution mode and working mode (iterating agents or batch proposals); per direction: one-line task, model, effort; the pilot's and any helpers' (purpose, model, effort)> | |
 | Orchestrator | <model and effort of this session (the user's standing choice: mark it [user chose]); any remote orchestrating session's> | |
 | Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate per meta-iteration and in total; how it is enforced> | |
 | Compute and time | <fits and compute per allocation (setup, search, consolidation, final checks); wall-time limits and their kind; where computation runs> | |
@@ -45,7 +45,7 @@ earlier ones to the approvals list.
 ## B. Search — approve after Phase 2's calibration, before the first launch
 12. **Directions and seeds:** <one line per agent; which directions are exploratory; why each has its model and
     effort>
-13. **Working mode:** <agents iterate / batch proposals>
+13. **Working mode:** <why the mode in the key settings suits the search>
 14. **Estimate from calibration:** <what the pilot measured and how it changed the key settings>
 15. **Progress:** <update cadence>
 16. **Delegated changes:** <what may change within a meta-iteration without asking, e.g. seeds and the order of

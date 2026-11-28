@@ -6,6 +6,11 @@ runtime capacity and recovery needs, measured in the pilot where possible. High 
 checks (`checks.md`), not heavier execution, and a scheduler for evaluations does not itself require detached model
 sessions. Heavy runs add `heavy.md`. Revisit the choice after the pilot.
 
+Size the search to converge, not to the smallest affordable run: prefer a stop rule (end after a meta-iteration that
+fails to improve the best eligible score by more than the tie tolerance) with M as a cap, and enough candidates per
+meta-iteration for the headroom (`checks.md`); justify the size by expected gain against cost. Recommend the working
+mode with it: batch proposals cost little per candidate but neither diagnose nor screen between proposals.
+
 ## 2. Execution
 Use the simplest execution the runtime supports. Record in `CONTEXT.md` the evaluator and where results persist;
 worker capacity; permitted tools, write roots and network access; the completion mechanism; process lifetime; recovery
@@ -60,9 +65,11 @@ Estimate representative attempts plus setup, review, finalization and contingenc
 first meta-iteration. Usage: before the pilot, estimate from calls × typical context and say so; later, sum the worker
 estimates over the planned meta-iterations, then add orchestration and helpers (heavy: from the measured pilot or the
 last meta-iteration, calls × typical context; give workers a soft guide and never interrupt an agent for exceeding an
-estimate). Wall time: from the actual schedule (sequential directions add up; limited capacity runs in waves),
-including queueing, noticing and review. Compute ≈ fits × cost. Without telemetry, use fit counts, elapsed time and
-available costs.
+estimate). Orchestration is often the largest term: its calls × its own context, which grows during the run. Say whether
+an estimate counts cached input, and give cached input, uncached input and output separately where the runtime reports
+them. Wall time: from the actual schedule (sequential directions add up; limited capacity runs in waves), including
+queueing, noticing and review. Compute ≈ fits × cost. Without telemetry, use fit counts, elapsed time and available
+costs.
 
 ## 5. Re-plan at boundaries
 Adjust directions, seeds, S, I, allocations and session guides from results and measured costs. Retire directions

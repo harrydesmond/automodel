@@ -20,7 +20,12 @@ agree permissions and any unattended period. If unsupported, use a simpler path.
 Agree the terminology, what the model is for (input range, extrapolation, derivatives, runtime or interpretability),
 required properties and the scope of the final claims; read the project's `references/`. If the search is to recover a
 known form, ask whether the agents' prior knowledge defeats blinding and whether to add a blinded arm (fresh workers
-given only a brief and inputs, with names and domain context removed).
+given only a brief and inputs, with names and domain context removed). Workers also receive the instruction files
+their runtime loads (in-session agents always, whatever their brief; adapter), so a blinded arm needs workers that
+load no file naming the target, and checking the first worker's recorded context before scoring its proposals. Where
+recovery is the question, recommend withholding requirements that single out the target from its competitors and
+checking them after selection; in a comparison with a published search, give workers the information that search
+had, or label the difference.
 
 ## 2. Existing code and data
 Identify reusable code, data identity, variables, units, cleaning, groups and independent datasets (kept for
@@ -54,7 +59,11 @@ replication); choose informative, affordable references (`checks.md`).
   and comparable rescores.
 - Noise-dependent constants (tie tolerance, promotion margin; `checks.md`, score noise): approve the method and
   calibration comparisons before fitting them, measure on development data in Phase 2, and freeze the values in
-  `RUN_PLAN.md` before scoring discovery proposals. This completes the approved rule rather than changing it.
+  `RUN_PLAN.md` before scoring discovery proposals. This completes the approved rule rather than changing it. Base
+  them on how the score varies with the data, not only between optimizer restarts: a numerical tolerance alone makes
+  every score difference decisive, so propose one only with that consequence stated. Where the score charges fitted
+  parameters but not structure, check whether finalists sit at the structural cap; if they do, the cap is choosing,
+  so report it and let near-ties go to the simpler candidate.
 
 ## 4. Splits and external evidence
 Define splits or folds; prevent leakage between entities, in time and through duplicates; fit preprocessing within

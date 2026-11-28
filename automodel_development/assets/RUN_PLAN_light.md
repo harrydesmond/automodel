@@ -10,8 +10,8 @@
 ## Key settings
 | Setting | Value | Mark |
 |---|---|---|
-| Search size | <M (or stop rule), S, I; expected candidate structures; expected fits per candidate, including nested optimization> | |
-| Agents | <runtime; per direction: one-line task, model, effort; helpers: purpose, model, effort> | |
+| Search size | <stop rule with M as a cap (or a fixed M, saying why), S, I; expected candidate structures; expected fits per candidate, including nested optimization; why this size suits the search> | |
+| Agents | <runtime; working mode (iterating agents or batch proposals); per direction: one-line task, model, effort; helpers: purpose, model, effort> | |
 | Orchestrator | <model and effort of this session (the user's standing choice: mark it [user chose])> | |
 | Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate; how it is enforced> | |
 | Compute and time | <candidate or fit cap per allocation; wall-time limit and its kind; where computation runs> | |

@@ -10,15 +10,18 @@ Re-check flags and limits with `--help` and the exposed tools when planning, and
   every review message with the recommendation `SKILL.md` asks for; declare any helper agent (purpose, model, effort)
   before starting it and include it in the usage log.
 - **In-session:** use the exposed agent tools within their limits; check effective capacity before launching S agents.
-  Full-history forks may require inherited model and effort; give a fresh brief when overriding them.
+  Full-history forks may require inherited model and effort; give a fresh brief when overriding them. Spawned agents
+  receive the personal and project `AGENTS.md` even without inherited history; each session's rollout file shows what
+  it received.
 - **Waiting:** inspect the active tools and instructions. Observed maxima: `sleep` 12 h, `wait_agent` 1 h,
   `exec_command` yield 30 s, empty `write_stdin` poll 5 min. In 0.167 the tools discouraged blocking waits over 60 s,
   and workers mostly kept short sleeps despite longer-wait prompts, with almost all repeated input cached. Set
   cadences within the applicable limits and assess cost as in `resources.md` §3.
 - **Usage:** at each review and at close run `python3 <skill>/scripts/usage_report.py codex --cwd <project> --since
   <start> --until <end>` for each host and home used (`--home <dir>`; heavy: windows and coverage as in `heavy.md`
-  §3). It reads `$CODEX_HOME` or `~/.codex`; check its coverage against the sessions launched. Allowance readings come
-  from the user.
+  §3). It reads `$CODEX_HOME` or `~/.codex`; check its coverage against the sessions launched. It also shows the
+  orchestrator's own model and effort (from the session's rollout file), which `RUN_PLAN.md` records. Allowance
+  readings come from the user.
 
 ## Detached workers
 - **Command:** `codex exec -m <model> -c 'model_reasoning_effort="<effort>"' -C <project> -o <reply> "<prompt>" <
