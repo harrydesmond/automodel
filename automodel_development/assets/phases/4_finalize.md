@@ -23,14 +23,14 @@ reporting. For heavy searches, generate the gate decision from complete records;
 coverage cannot pass.
 
 ## 2. External check, if agreed
-Before opening reserved evidence, commit a pre-registration to version control (or, without it, an immutable
-versioned bundle): the frozen finalists, the primary candidate whose result the claims rest on, the baseline, the
-decision rule and the claims. Fixing these after the search and before anyone sees the reserved data stops them being
-chosen to fit it. The user approves it when the final choice went to them or it departs from the approved plan. Check
-that a clean checkout (or the bundle) recovers the exact model, fitted state, data, dependencies and analysis and
-runs the checks. Apply the pre-registered check and report all agreed metrics for every finalist tested. The primary
-candidate's result is the confirmatory one; preferring another finalist for its reserved-data score is exploratory
-unless the selection is accounted for explicitly.
+Before opening reserved evidence, commit a pre-registration to version control (or, without it, an immutable versioned
+bundle): the frozen finalists, the primary candidate, the eligible baseline, any agreed comparator and its role, the
+decision rule and the claims. Record the effect of any prior exposure identified in Phase 1. The user approves the
+registration when the final choice went to them or it departs from the approved plan. Check that a clean checkout (or
+the bundle) recovers the exact model, fitted state, data, dependencies and analysis and runs the checks. Apply the
+registered check and report all agreed metrics for every finalist tested. A predictive claim for the primary is
+confirmatory only with independent evidence or an analysis that accounts for its prior use. Preferring another
+finalist for its reserved-data score is exploratory unless the analysis accounts for selection.
 
 Without external evidence, reverify the winner from its records within the allowance; identify anything not rechecked
 and qualify predictive claims for adaptive selection. Validation gains can shrink on independent data; agreement does
@@ -47,4 +47,5 @@ user's approval and a label.
 ## 4. Record
 In `CONTEXT.md`: decision (accept / exploratory / no useful improvement / do not use), selected model and entry point,
 metrics, checked claims and their populations, limitations, and job status. Sampled accuracy is not a region-wide
-guarantee. Stop owned jobs and processes. See `checks.md` for conditional stress tests and audits.
+guarantee. Close the usage record (heavy: `heavy.md` §3). Stop owned jobs and processes. See `checks.md` for
+conditional stress tests and audits.

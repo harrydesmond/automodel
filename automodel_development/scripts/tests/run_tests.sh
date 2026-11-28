@@ -103,6 +103,17 @@ mf=$HOME/.codex/sessions/2026/01/01/rollout-2026-01-01T09-00-00-m.jsonl
   printf '{"timestamp":"2026-01-01T13:00:00Z","type":"turn_context","payload":{"model":"B","effort":"high"}}\n'; tc 2026-01-01T13:30:00Z 6 10 0; } > "$mf"
 out=$(python3 "$S/usage_report.py" codex --session "$mf" --since 2026-01-01T10:00 --until 2026-01-01T12:00)
 check "usage: model label from counted calls only" 'echo "$out" | head -1 | grep -q "\"model\": \"A\", \"effort\": \"low\""'
+# Recover sessions logged under a path alias when queried by the physical project path.
+alias_dir="$T/alias"
+mkdir -p "$T/physical"
+ln -s "$T/physical" "$alias_dir"
+ad="$HOME/.claude/projects/$(echo "$alias_dir" | sed 's/[^A-Za-z0-9]/-/g')"
+mkdir -p "$ad"
+printf '{"type":"user","cwd":"%s","message":{"content":"test"}}\n' "$alias_dir" > "$ad/alias.jsonl"
+ev 2026-01-01T10:30:00Z "$alias_dir" alias1 9 | sed 's/"type":"assistant"/"type":"assistant","perTurnEffort":"high"/' >> "$ad/alias.jsonl"
+out=$(python3 "$S/usage_report.py" claude --cwd "$T/physical" --since 2026-01-01)
+check "usage finds a path alias and recovers the effort of the counted response" 'echo "$out" | head -1 | grep -q "\"effort\": \"high\", \"calls\": 1"'
+
 # claude workers: usage-limit waits, phase sessions with a job_state hook, isolation flags
 csetup() { setup; printf '1 claude m - 1' > meta_1/agents.conf; export AM_CLAUDE_FLAGS="--x"; rm -f "$T/cnt" "$T/args" "$T/prompts"; }
 csetup; rc=$(FAKE_MODE=limit FAKE_LIMITS=4 FAKE_COUNTER=$T/cnt AM_LIMIT_WAIT=0 AM_MAX_TRIES=1 run 1)
@@ -159,5 +170,20 @@ check "isolation (codex): no user config or memories, project root = launch dir,
 check "worker rules reach codex workers as an escaped TOML string" 'grep -qxF "developer_instructions=\"say \\\"hi\\\"\\n\\tuse C:\\\\x\"" "$T/args"'
 setup; printf '1 codex m low 1' > meta_1/agents.conf; rc=$(FAKE_ARGS=$T/args AM_ISOLATE=0 run 1)
 check "isolation (codex) can be switched off" '[ "$rc" = 0 ] && ! grep -q -- "--ignore-user-config" "$T/args"'
+setup; printf '1 codex m low 1' > meta_1/agents.conf; rc=$(FAKE_MODE=hang AM_SESSION_MAX=2 AM_MAX_TRIES=1 run 1)
+check "AM_SESSION_MAX stops an overlong session, ends its processes and fails the try" '[ "$rc" = 1 ] && grep -q "session limit" meta_1/agent_1/sessions.log && ! pgrep -x sleep -a 2>/dev/null | grep -qx "[0-9]* sleep 3187"'
+setup; printf '1 codex m low 1' > meta_1/agents.conf; export HB=$T/hb2; rc=$(FAKE_MODE=stubborn AM_SESSION_MAX=2 AM_MAX_TRIES=1 run 1)
+sleep 1; h1=$(cat "$HB"); sleep 1; h2=$(cat "$HB")
+check "the session limit also ends TERM-ignoring descendants" '[ "$rc" = 1 ] && [ "$h1" = "$h2" ] && [ ! -d meta_1/.lock ]'
+csetup; rc=$(FAKE_MODE=hang AM_SESSION_MAX=2 AM_MAX_TRIES=1 run 1)
+check "the session limit applies to claude workers too" '[ "$rc" = 1 ] && grep -q "session limit" meta_1/agent_1/sessions.log && ! pgrep -x sleep -a 2>/dev/null | grep -qx "[0-9]* sleep 3188"'
+csetup; printf '#!/bin/sh\nexit 1\n' > meta_1/job_state.sh; chmod +x meta_1/job_state.sh
+rc=$(FAKE_MODE=hang AM_SESSION_MAX=1 AM_MAX_TRIES=1 run 1)
+check "a timed-out session spends its try even with finished work to collect" '[ "$rc" = 1 ] && [ "$(grep -c "session exit" meta_1/agent_1/sessions.log)" = 1 ]'
+setup; mkdir -p meta_1/agent_1/attempt_1; echo pending > meta_1/agent_1/attempt_1/STATE.md
+touch -d '1 minute hence' meta_1/agent_1/attempt_1/STATE.md
+rc=$(FAKE_MODE=empty AM_MAX_PHASES=2 AM_MAX_TRIES=1 run 1)
+check "unchanged handoff cannot buy extra worker sessions" '[ "$rc" = 1 ] && [ "$(grep -c "session exit" meta_1/agent_1/sessions.log)" = 1 ]'
+setup; rc=$(AM_SESSION_MAX=x run 1); check "a non-numeric AM_SESSION_MAX is refused" '[ "$rc" = 1 ] && grep -q "whole number of seconds" meta_1/launch.log'
 unset AM_CLAUDE_FLAGS
 cd /; echo "passed $pass, failed $failn"; [ "$failn" -eq 0 ]

@@ -1,7 +1,8 @@
 # <Project name> — automodel context
 
-> Compact resume index, not a history. Decisions live in `RUN_PLAN.md`; each meta-iteration's details in
-> `meta_m/review.md`. A fresh session reads this file, `RUN_PLAN.md` and the current phase recipe, then resumes.
+> Status page and compact resume index (about 4 KB), not a history; keep this structure. Decisions live in
+> `RUN_PLAN.md`; each meta-iteration's details in `meta_m/review.md`. A fresh session reads this file, `RUN_PLAN.md`
+> and the current phase recipe, then resumes.
 
 ## Status
 - **Phase / step:** <e.g. 3 / review of meta_2>

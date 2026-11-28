@@ -4,6 +4,7 @@
 > **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`); record approvals and later changes at the bottom.
 > Sections follow the order in which the user should check them: the key settings alone must let them judge each
 > part's size and cost without reading further.
+> Keep it to about 15 KB; settings in force stay in the table, superseded items move to the approvals list.
 
 ## Key settings
 Part A fills every row, marking the search rows provisional; part B sets them for the first meta-iteration. Before
@@ -12,7 +13,7 @@ earlier ones to the approvals list.
 
 | Setting | Value | Mark |
 |---|---|---|
-| Search size | <M (or stop rule), S, I; screens and scored fits per attempt> | |
+| Search size | <M (or stop rule), S, I; expected candidate structures; screens and scored fits per attempt; fits per candidate, including nested optimization> | |
 | Agents | <runtime and execution mode; per direction: one-line task, model, effort; the pilot's and any helpers' (purpose, model, effort)> | |
 | Orchestrator | <model and effort of this session (recorded; the user's standing choice); any remote orchestrating session's> | |
 | Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate per meta-iteration and in total; how it is enforced> | |
@@ -47,7 +48,7 @@ earlier ones to the approvals list.
 14. **Estimate from calibration:** <what the pilot measured and how it changed the key settings>
 15. **Progress:** <update cadence>
 16. **Delegated changes:** <what may change within a meta-iteration without asking, e.g. seeds and the order of
-    attempts; S, I, models and effort are chosen with the user for each meta-iteration unless delegated here>
+    attempts; record the settings agreed for any unattended period>
 
 ## Approvals and changes
 - <date> — <version> approved by the user (<scope>)

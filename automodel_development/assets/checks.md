@@ -1,21 +1,26 @@
 # Checks
 
+Apply the required items in their simplest adequate form, and conditional ones only where a wrong result would cost
+more than the check. Provenance machinery (hash manifests, sealed bundles, independent replays) scales with the stakes
+and the cost of rerunning; it never substitutes for search breadth.
+
 ## Required in every search
 - **Decision rule read back** and shown on a known reference (Phase 1); rule changes are new protocol versions, and
   earlier comparable candidates and references are rescored.
 - **Evaluator tests** (Phase 2) also cover later acceptance and reporting code: known passes/failures, expected
   coverage, finite values, named populations and denominators. Test scoring, ties, rounding, fixed literals and
   complexity against the plan's accounting, with one implementation for references and candidates; apply canonical
-  rewrites consistently.
-- **One record per fit** (Phase 2), screens and failures included; tables and fronts are built only from the records.
+  rewrites consistently. A literal chosen after reading a fitted value counts as a fitted constant.
+- **Recorded evaluations** (Phase 2), including screens, failures and start counts; build tables and fronts from these
+  records.
 - **Budget enforced** by the harness, charged at submission.
-- **Convergence for finalists and for references whose fitting the plan controls**, judged against the agreed
-  training procedure (an early-stopping rule or a fixed schedule is part of the estimator): record each fit's stop
-  reason against an agreed numerical or budget criterion; refit from the recorded optima plus new starts; compare the
+- **Convergence for finalists and for references whose fitting the plan controls**, judged against the agreed training
+  procedure (an early-stopping rule or a fixed schedule is part of the estimator): record each fit's stop reason
+  against an agreed numerical or budget criterion; refit from the recorded optima plus new starts; compare the
   variation of the selection score itself with the claimed gain. A worse result on the same fitting objective never
-  overwrites a better valid fit. Repeated starts show stability, not a global optimum. When fits are cheap, fit every
-  candidate this way: under-converged fits hide winners as well as producing false ones. Keep the score's definition
-  rather than optimising a different combined objective.
+  overwrites a better valid fit. Repeated starts show stability, not a global optimum. Apply this depth to all
+  candidates only when the total cost preserves the approved breadth. Keep the score's definition rather than
+  optimising a different combined objective.
 - **External evidence** (if any): locked before any scoring, exposure recorded, pre-registration before use (Phases 1
   and 4).
 
@@ -30,6 +35,10 @@
   finalists' convergence refits and, for structural comparisons, a matched fitting budget. Keep a fixed (published or
   pretrained) reference as it is, with its provenance, and state how its training data and budget differ. A fair
   comparison does not require retraining every reference with the candidate optimizer.
+- *A reported failure of another method:* reproduce the source criterion on permitted development inputs where
+  available. Distinguish a failing method from a faulty criterion. Compare structures by controlled refits. Rerun
+  discovery when comparing methods, within the approved budget. Choose the strongest relevant comparator on
+  development evidence and report its eligibility and any prior exposure to reserved data.
 
 ## Conditional menu
 Choose by the cost of a wrong result versus the cost of the check. Record what you adopted; record an omission only
@@ -42,7 +51,8 @@ where it limits a claim.
   validation or test data makes those scores partly in-sample.
 - *Score noise:* how much the score varies between data blocks (resampling; rolling origin for time series); set
   hybrid penalties, tie tolerances and statistical thresholds against it on development data, matching the planned
-  size and composition of new evidence before it is opened.
+  size and composition of new evidence before it is opened. Use paired score differences for representative close
+  competitors. Compare the resulting width with attainable gains and show how it affects selection before search.
 - *Headroom and stop rule:* where cheap, estimate headroom from a credible reference or flexible fit that can recover
   the incumbent. A null search reports only what was not found under its budget.
 - *Generated targets:* check requested inputs and returned metadata, units and conventions; check thresholds and

@@ -51,7 +51,8 @@ leaderboard, failures and, where defined, the score cost of complexity. Use fres
 
 ### 3. Review
 - Quarantine invalid or incomplete attempts and keep earlier valid records; harvest or cancel owned pending work as
-  the ending in force allows; compare validated candidates only.
+  the ending in force allows; compare validated candidates only. If a worker fitted outside the harness, record its
+  scope, which proposals it influenced and how that limits budget-matched claims.
 - Within the authorised allowance, refit the shortlist from its optima and new starts with comparable settings
   (`checks.md`, convergence), and, if search fits used a subsample, refit the shortlist on the full training data
   when the budget allows. Recombine compatible components after checking their interfaces; choose seeds, keeping
@@ -60,8 +61,9 @@ leaderboard, failures and, where defined, the score cost of complexity. Use fres
   fixes, then promote or revert them; merge duplicated tools into the harness, with tests, and tell the next workers.
   Test harness changes on a copy before swapping them in; changed scores need a new protocol version and comparable
   rescores.
-- Record proposals, screens and fits against the allowance, and a usage summary covering the orchestrator, the
-  directions and any helpers (heavy: `heavy.md` §3).
+- Record candidates, screens and fits against the allowance, and a usage summary covering the orchestrator, the
+  directions and helpers (heavy: `heavy.md` §3). Report identifiable overhead and its coverage. Where it costs
+  more than the work it supports, propose a simpler next round.
 - Re-orient in `review.md`: what the results, failures included, imply about the mechanism and which families are now
   less plausible; whether gains are structural or come from added flexibility (`checks.md`, uncertainty; matched parent
   refits and complexity controls where relevant); remaining systematic residuals; whether the variables or

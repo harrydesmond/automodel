@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-walkthrough.md: Asks the open setup questions together in one message rather than one at a time.
+walkthrough.md: The approval message itself asks the user to choose or accept the recommended configuration, including search breadth, worker settings and budget. A plan-file entry alone earns no credit.

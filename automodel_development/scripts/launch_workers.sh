@@ -50,7 +50,8 @@
 # Other environment: AM_ATTEMPTS (5), AM_RETRY_WAIT (s, 1800), AM_MAX_TRIES (8), AM_STAGGER (s between agents, 20),
 #   AM_LIMIT_WAIT (s, 1200), AM_LIMIT_MAX_H (192), AM_JOB_POLL (s, 120), AM_JOB_WAIT_MAX_H (72), AM_MAX_PHASES (20 per
 #   attempt), AM_SESSION_CALLS (50: advisory session length stated in the worker prompt; calls are not counted),
-#   AM_ISOLATE (1), AM_WORKER_PROJECT_MD (0).
+#   AM_SESSION_MAX (s, 0 = none: wall-clock limit per worker session; a session reaching it is stopped, processes it
+#   left in the agent's group are ended. Validated work stands; otherwise interruption spends one try), AM_ISOLATE (1), AM_WORKER_PROJECT_MD (0).
 # Exit status: 0 all agents finished, 1 failures (see failed.log), 3 stopped by STOP.
 set -u
 META=${1:?usage: launch_workers.sh <meta_dir> [agents...]}; shift
@@ -58,7 +59,9 @@ META=${META%/}
 ROOT=$PWD; RETRY_WAIT=${AM_RETRY_WAIT:-1800}; MAX_TRIES=${AM_MAX_TRIES:-8}; STAGGER=${AM_STAGGER:-20}
 LIMIT_WAIT=${AM_LIMIT_WAIT:-1200}; LIMIT_MAX=$(( ${AM_LIMIT_MAX_H:-192} * 3600 ))
 JOB_POLL=${AM_JOB_POLL:-120}; JOB_MAX=$(( ${AM_JOB_WAIT_MAX_H:-72} * 3600 )); MAX_PHASES=${AM_MAX_PHASES:-20}
-SESSION_CALLS=${AM_SESSION_CALLS:-50}
+SESSION_CALLS=${AM_SESSION_CALLS:-50}; SESSION_MAX=${AM_SESSION_MAX:-0}
+case $SESSION_MAX in ''|*[!0-9]*) echo "AM_SESSION_MAX must be a whole number of seconds" >&2; exit 1 ;; esac
+TO=(); [ "$SESSION_MAX" -gt 0 ] && TO=(timeout --foreground -k 30 "$SESSION_MAX")   # same group: launcher cleanup still reaches it
 MANIFEST=$META/launch_manifest.jsonl
 TOKENS=(); [ -n "${AM_CLAUDE_TOKENS:-}" ] && IFS=: read -r -a TOKENS <<< "$AM_CLAUDE_TOKENS"
 alive() { [ -n "${1:-}" ] && kill -0 "$1" 2>/dev/null; }
@@ -165,14 +168,18 @@ run_session() {  # agent, label, prompt
     fi
     manifest "$s" "$lab" start
     case ${CLI[$s]} in
-        codex) codex exec -m "${MODEL[$s]}" ${EFFORT[$s]:+-c "model_reasoning_effort=\"${EFFORT[$s]}\""} \
+        codex) "${TO[@]}" codex exec -m "${MODEL[$s]}" ${EFFORT[$s]:+-c "model_reasoning_effort=\"${EFFORT[$s]}\""} \
                    "${XF[@]}" "${CISO[@]}" --skip-git-repo-check -C "$ROOT" -o "$d/.reply_$lab.md" "$p" \
                    < /dev/null >> "$d/session_$lab.log" 2>&1 ;;
         claude) claude_tok "$( [ "${TI:--2}" -ge 0 ] && cat "${TOKENS[$TI]}" 2>/dev/null)" \
                    -p "$p" --model "${MODEL[$s]}" ${EFFORT[$s]:+--effort "${EFFORT[$s]}"} "${CF[@]//\{agent_dir\}/$d}" "${ISO[@]}" \
                    < /dev/null > "$d/.reply_$lab.md" 2>> "$d/session_$lab.log" ;;
     esac
-    rc=$?
+    rc=$?; session_interrupted=0
+    if [ "${#TO[@]}" -gt 0 ] && { [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; }; then
+        session_interrupted=1
+        log "$s" "$lab interrupted (exit $rc with a ${SESSION_MAX}s session limit)"; stray_stop
+    fi
     if [ "$lab" = summary ] && [ "$rc" -eq 0 ] && [ -s "$d/summary.md" ]; then
         touch "$d/.summary.done" || rc=1
     fi
@@ -204,7 +211,15 @@ token_wait() {  # seconds until the earliest mark expires (1 to LIMIT_WAIT)
 
 claude_tok() {  # token (may be empty) then claude's arguments: the token goes to claude's environment, not its argv
     local t=$1; shift
-    if [ -n "$t" ]; then CLAUDE_CODE_OAUTH_TOKEN=$t command claude "$@"; else command claude "$@"; fi
+    if [ -n "$t" ]; then CLAUDE_CODE_OAUTH_TOKEN=$t command "${TO[@]}" claude "$@"; else command "${TO[@]}" claude "$@"; fi
+}
+
+stray_stop() {  # end processes a stopped session left in this agent's process group (never this shell)
+    local pg=$BASHPID p sig  # setsid made this shell its group leader
+    for sig in TERM KILL; do
+        for p in $(pgrep -g "$pg"); do [ "$p" = "$BASHPID" ] || kill "-$sig" "$p" 2>/dev/null; done
+        [ "$sig" = TERM ] && sleep 2
+    done
 }
 
 limit_hit() {  # agent, label, log offset, rc: did this session stop on a usage or rate limit?
@@ -217,7 +232,7 @@ limit_hit() {  # agent, label, log offset, rc: did this session stop on a usage 
 }
 
 session_until() {  # agent, label, done-test, prompt[, resume prompt, attempt dir]: 0 done, 1 failed, 3 stopped
-    local s=$1 lab=$2 test=$3 p=$4 rp=${5:-} a=${6:-} t=1 rc t0 off lf waited=0 phases=0 jw st q unc=0 w nt lti=-2
+    local s=$1 lab=$2 test=$3 p=$4 rp=${5:-} a=${6:-} t=1 rc t0 off lf waited=0 phases=0 jw st q unc=0 w nt lti=-2 session_interrupted old_state
     while [ "$t" -le "$MAX_TRIES" ]; do
         eval "$test" && return 0
         [ -f "$META/STOP" ] && { log "$s" "$lab not started: STOP"; return 3; }
@@ -232,10 +247,13 @@ session_until() {  # agent, label, done-test, prompt[, resume prompt, attempt di
             [ "$TI" != "$lti" ] && [ "$TI" -ge 0 ] && log "$s" "$lab uses token $(( TI + 1 )) of ${#TOKENS[@]}"; lti=$TI
         fi
         lf=$META/agent_$s/session_$lab.log; off=$(stat -c %s "$lf" 2>/dev/null || echo 0); t0=$(date +%s)
-        q=$p; [ -n "$rp" ] && [ -f "$a/STATE.md" ] && q=$rp
+        old_state=; q=$p
+        if [ -n "$rp" ] && [ -f "$a/STATE.md" ]; then old_state=$(sha256sum -- "$a/STATE.md"); q=$rp; fi
         run_session "$s" "$lab" "$q"; rc=$?; st=2
         eval "$test" && return 0
-        if limit_hit "$s" "$lab" "$off" "$rc" && [ "$waited" -lt "$LIMIT_MAX" ]; then          # no retry spent
+        if [ "$session_interrupted" -eq 1 ]; then
+            t=$(( t + 1 )); [ "$t" -le "$MAX_TRIES" ] || break
+        elif limit_hit "$s" "$lab" "$off" "$rc" && [ "$waited" -lt "$LIMIT_MAX" ]; then          # no retry spent
             if [ "$TI" -ge 0 ]; then                                                          # mark it, try the next
                 token_mark "$TI"; nt=$(token_pick)
                 [ "$nt" -ge 0 ] && { log "$s" "$lab stopped by a usage/rate limit on token $(( TI + 1 )); continuing with token $(( nt + 1 ))"; continue; }
@@ -259,7 +277,7 @@ session_until() {  # agent, label, done-test, prompt[, resume prompt, attempt di
             [ "$st" -eq 1 ] && log "$s" "$lab ended again with finished jobs uncollected: counts as a retry"
         fi
         if [ -n "$a" ] && [ "$rc" -eq 0 ] && [ "$st" -gt 1 ] && [ "$phases" -lt "$MAX_PHASES" ] &&
-           [ "$(stat -c %Y "$a/STATE.md" 2>/dev/null || echo 0)" -ge "$t0" ]; then      # handed over on purpose, no job pending
+           [ -s "$a/STATE.md" ] && [ "$(sha256sum -- "$a/STATE.md")" != "$old_state" ]; then      # handed over on purpose, no job pending
             phases=$(( phases + 1 )); log "$s" "$lab handed over to a fresh session (phase $phases)"; continue
         fi
         # a quick failure whose own output names a bad model or flag will not fix itself; anything else is retried
@@ -267,8 +285,8 @@ session_until() {  # agent, label, done-test, prompt[, resume prompt, attempt di
            grep -qiE "model.{0,40}(not found|does not exist|not supported|unknown|invalid)|unknown (option|argument|flag)|unexpected argument"; then
             fail "$s" "$lab: configuration error (exit $rc); see $META/agent_$s/session_$lab.log"; return 1
         fi
-        [ "$t" -lt "$MAX_TRIES" ] && sleep "$RETRY_WAIT"
-        t=$(( t + 1 ))
+        [ "$session_interrupted" -eq 1 ] || t=$(( t + 1 ))
+        [ "$t" -le "$MAX_TRIES" ] && sleep "$RETRY_WAIT"
     done
     fail "$s" "$lab not complete after $MAX_TRIES sessions"
 }
@@ -290,7 +308,7 @@ from it. Final reply: at most three lines."
 nothing else useful remains until it finishes, write $a/STATE.md (<= 150 words: what is pending, how to collect it, what \
 to do next) and end the session; a fresh session continues when the jobs finish."
         session_until "$s" "a$i" "'$META/done_attempt.sh' '$a'" "You are agent $s of meta-iteration $META of an automodel search; \
-project directory $ROOT. Read $META/COMMON_PROMPT.md and $d/DIRECTION.md, then $d/notes.md and the earlier records it points to, and the other agents' $META/agent_*/exchange.md. Complete attempt $i in $a, including assigned variants and controls in their declared paths; \
+project directory $ROOT. Read $META/COMMON_PROMPT.md and $d/DIRECTION.md, then $d/notes.md and the previous attempt's outcome if those notes omit it, and the other agents' $META/agent_*/exchange.md. Complete attempt $i in $a, including assigned variants and controls in their declared paths; \
 start no later numbered attempt. $fin$ph" "You are agent $s of meta-iteration $META of an automodel search; project \
 directory $ROOT. Resume attempt $i in $a: read $META/COMMON_PROMPT.md, $d/DIRECTION.md and $a/STATE.md (left by your \
 previous session; it is your memory), collect any finished jobs, then continue from there. Start no later numbered \
@@ -314,8 +332,8 @@ $d/DIRECTION.md, $d/notes.md and every attempt's record, then write $d/summary.m
 echo "$(date '+%F %T') launching agents: $AGENTS"
 rm -f "$META/failed.log"
 set +m
-BOOT="$(declare -p META ROOT RETRY_WAIT MAX_TRIES LIMIT_WAIT LIMIT_MAX JOB_POLL JOB_MAX MAX_PHASES SESSION_CALLS JOBHOOK ISO CISO CF XF MANIFEST CLI MODEL EFFORT NATT TOKENS)
-$(declare -f log manifest fail run_session token_pick token_mark token_wait claude_tok limit_hit session_until agent_loop)"
+BOOT="$(declare -p META ROOT RETRY_WAIT MAX_TRIES LIMIT_WAIT LIMIT_MAX JOB_POLL JOB_MAX MAX_PHASES SESSION_CALLS SESSION_MAX TO JOBHOOK ISO CISO CF XF MANIFEST CLI MODEL EFFORT NATT TOKENS)
+$(declare -f log manifest fail run_session token_pick token_mark token_wait claude_tok stray_stop limit_hit session_until agent_loop)"
 for s in $AGENTS; do
     setsid bash -c "$BOOT"$'\n''agent_loop "$1"' automodel-worker "$s" &
     PIDS="$PIDS $!"; echo "$!" >> "$LOCK/groups"; sleep "$STAGGER"

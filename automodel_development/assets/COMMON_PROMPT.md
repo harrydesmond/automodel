@@ -11,12 +11,15 @@
 during the search and how they are checked>
 
 ## Harness
-<commands: submit (and wait, or under phase sessions return after the `.job` receipt) and, where used, harvest and
-record a failure; the shared tools; where records (and any card) are and how to read them>
+<commands: submit (and wait, or under phase sessions return after the `.job` receipt), the screen mode for quick
+exploration and, where used, harvest and record a failure; the shared tools; where records (and any card) are and how
+to read them. State as a rule: every fit, screens included, goes through the harness; fitting any other way breaches
+the protocol. Rank variants through the harness. Diagnostic replay uses recorded models and parameters. Report any
+exception and the proposals it influenced>
 
 ## Budget
-<this agent's share: screens and scored fits per attempt and in total; where the runtime reports usage, a soft guide
-for model calls per attempt and per session>
+<this agent's candidate, screen or fit caps in the approved units, per attempt and in total; where the runtime
+reports usage, a soft guide for model calls per attempt and per session>
 
 ## An attempt
 <one structural modification from the parent, or the assigned bounded control (a convergence, recalibration or

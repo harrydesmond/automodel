@@ -1,7 +1,7 @@
 ---
 name: baseline_model
 entry: RUN_PLAN.md approved for setup; status says Phase 2.
-exit: Harness and evaluator tested; baseline and references scored; calibration recorded (heavy: part B approved).
+exit: "Harness and evaluator tested; baseline and references scored; calibration recorded (heavy: part B approved)."
 description: Second phase. Build the baseline and a shared attempt harness, test the evaluator and the execution path end to end, score the references, and calibrate cost.
 ---
 
@@ -11,16 +11,20 @@ description: Second phase. Build the baseline and a shared attempt harness, test
 Implement a deliberately simple baseline with explicit fitted state, and, building on any existing evaluator, one
 entry point that every agent calls instead of writing its own driver: it accepts a candidate (code, expression or
 configuration), fits, scores and records it under the plan. Test each applicable part.
-- An append-only, atomic record per fit (screens, failures, refits and rescores included): stable candidate and fit
+- Record submitted evaluations atomically (screens, failures, refits and rescores included): stable candidate and fit
   IDs, proposer, stage, status, model, data and protocol identities, settings, seed, fitted state or an immutable
-  reference to it, metrics, stop reason and a brief rationale. One collector reconciles counts and generates tables.
-  Light: one append-only results file suffices; an attempt is validated only once every required result or failure is
-  recorded and no job remains pending. Eligibility is checked separately.
-- Charge fits at submission, every restart and failure included. Enforce the allocation and `STOP` (in the active
-  `meta_m/` or the project root); concurrent workers and hooks share atomic reservations, and a central evaluator may
-  enforce this directly. After a cutoff, admit no new evaluations but harvest admitted work.
-- Submit and collect each batch in one cycle with compact results (a blocking call where supported). Where full fits
-  are expensive, provide a sanctioned screen that goes through the counter; add reusable tools when needed.
+  reference to it, metrics, stop reason and a brief rationale. A batch may store these together. For nested
+  optimization, record the schedule, actual start count and selected state. One collector reconciles counts and
+  generates tables. Light: one append-only results file suffices; an attempt is validated only once every required
+  result or failure is recorded and no job remains pending. Eligibility is checked separately.
+- Charge the agreed unit at submission. Reserve bounded starts where they have a hard cap. Count actual starts and
+  failures. Enforce the allocation and `STOP` (in the active `meta_m/` or the project root); concurrent workers and
+  hooks share atomic reservations, and a central evaluator may enforce this directly. After a cutoff, admit no new
+  evaluations but harvest admitted work.
+- Submit and collect each batch in one cycle with compact results (a blocking call where supported). Provide a
+  sanctioned screen (fewer starts, a data subset, or a batch of related variants) that goes through the counters,
+  also when fits are cheap: agents who want fast exploration otherwise fit outside the harness. Add reusable tools
+  when needed.
 
 Heavy: add the failure command, card, toolkit and validator of `heavy.md` §1, and its long and remote job handling
 where used.

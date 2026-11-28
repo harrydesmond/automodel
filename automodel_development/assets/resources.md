@@ -1,11 +1,10 @@
 # Resources
 
 ## 1. Search size
-Start light when fits are quick and total cost small: a compact plan, the minimal harness, simple execution and a brief
-usage record. For substantial cost, or long or queued fits, the search is heavy: add `heavy.md` and read the
-applicable adapter. Budget, latency and stakes are separate: many cheap fits need not require detached workers, and
-one slow fit may need only a watcher. Reclassify at a boundary after measuring. Approval and pause defaults are in
-`SKILL.md`.
+Start light. Honour an explicitly requested execution path. Otherwise choose it from the expected total work, latency,
+runtime capacity and recovery needs, measured in the pilot where possible: high stakes call for stronger scientific
+checks (`checks.md`), not heavier execution, and a scheduler for evaluations does not itself require detached model
+sessions. For heavy runs add `heavy.md`. Revisit the choice after the pilot.
 
 ## 2. Execution
 Use the simplest execution the runtime supports. Record in `CONTEXT.md` the evaluator and where results persist;
@@ -22,9 +21,9 @@ does not expose.
   records and one shared budget, then review as usual. Record that they shared context and were not independent.
 - **Models and effort** (where the runtime exposes them): workers use the orchestrator's own runtime unless the user
   asks for another. Recommend a model and effort for each direction from what it must do, not from the orchestrator's
-  own setting: the strongest for directions that must diagnose failures or overturn their brief, a cheaper model or
-  lower effort for mechanical ones; directions usually differ. Name concrete models (adapter) and an effort for every
-  model offered, with each option's estimated usage. None of these allocations has been compared under controlled
+  own setting: a stronger model where diagnosis is difficult, a cheaper model or lower effort for mechanical work
+  where the pilot supports it; directions usually differ. Name concrete models (adapter) and an effort for every model
+  offered, with each option's estimated usage. None of these allocations has been compared under controlled
   conditions.
 
 ## 3. Waiting and context (worker briefs)
@@ -63,11 +62,12 @@ what can be enforced before approval. Do not convert tokens into money or allowa
 readings.
 
 Estimate representative attempts plus setup, review, finalization and contingency; state unknowns; update after the
-first meta-iteration. Usage ≈ S × I × usage per attempt + orchestration; wall time from the actual execution schedule
-(sequential directions add up; limited capacity runs in waves), including queueing, noticing and review; compute ≈
-fits × cost. Heavy: estimate tokens from the measured pilot or the last meta-iteration (calls × typical context),
-give workers a soft guide and report observed use; never interrupt an agent for exceeding an estimate. Without
-telemetry, use fit counts, elapsed time and available costs (`heavy.md` §3).
+first meta-iteration. Sum the worker usage estimates across all planned meta-iterations, then add orchestration and
+helpers. Estimate wall time from the actual execution schedule (sequential directions add up; limited capacity runs in
+waves), including queueing, noticing and review; compute ≈ fits × cost. Heavy: estimate tokens from the measured pilot
+or the last meta-iteration (calls × typical context), give workers a soft guide and report observed use; never
+interrupt an agent for exceeding an estimate. Without telemetry, use fit counts, elapsed time and available costs
+(`heavy.md` §3).
 
 ## 5. Re-plan at boundaries
 Use results and measured costs to adjust directions, seeds, S, I, allocations and session guides. Retire directions
@@ -76,4 +76,4 @@ for distinct untested hypotheses. Reassess the number of directions each time an
 have become compatible or converge; keep separate directions where diversity is informative. Diagnose wasted fits
 before changing allocations, and persistent gate failures before proposing continued work, a changed requirement or
 no eligible result. Record the reasons, report the next plan and seek approval for changes outside the delegated
-authority (heavy: the next meta-iteration's key settings always, `phases/3_iterate.md` §4).
+authority. Heavy reviews follow `phases/3_iterate.md` §4.

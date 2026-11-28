@@ -7,10 +7,10 @@
     --home <dir>: the framework's home when it is not the default ($CODEX_HOME or ~/.codex; $CLAUDE_CONFIG_DIR or
     ~/.claude), e.g. a separate home used by detached workers.
 
-Usage events are filtered by their own timestamps (UTC, ISO), so a session that started before the window (e.g. a
-meta-agent that began in Setup) contributes exactly its calls inside the window, and nothing outside it. Sessions are
+Usage events are filtered by timestamp (UTC, ISO), including for sessions started before the window. Sessions are
 those whose working directory is the project directory or below it.
 Codex: <home>/sessions/YYYY/MM/DD/rollout-*.jsonl (token_count events; repeated cumulative totals are skipped).
+A response during compaction may have no matching token_count event and be absent from these totals.
 Claude Code: <home>/projects/<encoded cwd>/<session>.jsonl and <session>/subagents/agent-*.jsonl (message.usage).
 One JSON line per session or in-session sub-agent, then a TOTAL line. Fields: calls; input (gross, = uncached + cache
 reads + cache writes); uncached, cache_read, cache_write (Claude only), output; median context; role (worker if the
@@ -68,10 +68,13 @@ class Acc:
 
 
 def _inside(cwd, root):
+    # match the logical path and the physical one (symlinked homes or aliases record either)
     if not cwd:
         return False
-    cwd = os.path.abspath(cwd)
-    return cwd == root or cwd.startswith(root.rstrip(os.sep) + os.sep)
+    for c, r in ((os.path.abspath(cwd), os.path.abspath(root)), (os.path.realpath(cwd), os.path.realpath(root))):
+        if c == r or c.startswith(r.rstrip(os.sep) + os.sep):
+            return True
+    return False
 
 
 def _in_window(ts, a):
@@ -94,6 +97,8 @@ def codex_file(f, a, check_cwd=True):
         p, t = r.get('payload') or {}, r.get('type')
         if t == 'session_meta' and not meta:  # forked sessions replay the parent's session_meta: keep the first
             meta = dict(p)
+            if check_cwd and not _inside(meta.get('cwd'), a.cwd):
+                return []
             sp = p.get('source', {}).get('subagent', {}) if isinstance(p.get('source'), dict) else {}
             if isinstance(sp, dict) and isinstance(sp.get('thread_spawn'), dict):
                 label = sp['thread_spawn'].get('agent_path') or sp['thread_spawn'].get('agent_nickname') or ''
@@ -118,7 +123,7 @@ def codex_file(f, a, check_cwd=True):
             used.add((model, eff))
             inp, cached = u.get('input_tokens', 0), u.get('cached_input_tokens', 0)
             acc.add(inp - cached, cached, 0, u.get('output_tokens', 0), last == 'idle')
-    if not acc.calls or (check_cwd and not _inside(meta.get('cwd'), a.cwd)):
+    if not acc.calls or (check_cwd and not meta):
         return []
     sub = isinstance(meta.get('source'), dict) and 'subagent' in meta['source']
     model, eff = next(iter(used)) if len(used) == 1 else ('mixed', None)   # settings of the counted calls only
@@ -141,8 +146,8 @@ def codex(a):
     return [r for f in files for r in codex_file(f, a, check_cwd=not a.session)]
 
 
-def claude_file(f, a, label, role):
-    acc, last, seen, used = Acc(), 'work', set(), set()
+def claude_file(f, a, label, role, effort=None):
+    acc, last, seen, used, efforts = Acc(), 'work', set(), set(), set()
     for line in open(f, errors='ignore'):
         try:
             r = json.loads(line)
@@ -156,6 +161,7 @@ def claude_file(f, a, label, role):
             seen.add(mid)
             if _in_window(r.get('timestamp'), a):
                 used.add(m.get('model'))
+                efforts.add(r.get('perTurnEffort') or r.get('effort') or effort)
                 acc.add(u.get('input_tokens', 0), u.get('cache_read_input_tokens', 0),
                         u.get('cache_creation_input_tokens', 0), u.get('output_tokens', 0), last == 'idle')
         for c in m.get('content') if isinstance(m.get('content'), list) else []:
@@ -164,14 +170,15 @@ def claude_file(f, a, label, role):
     if not acc.calls:
         return []
     model = next(iter(used)) if len(used) == 1 else 'mixed'
+    effort = next(iter(efforts)) if len(efforts) == 1 else 'mixed'
     role, agent, mi = _role(label, role)
-    out = acc.row(thread=label[:70], session=os.path.basename(f)[:-6], role=role, model=model, effort=None)
+    out = acc.row(thread=label[:70], session=os.path.basename(f)[:-6], role=role, model=model, effort=effort)
     if agent is not None:
         out.update(agent=agent, meta=mi)
     return [out]
 
 
-def _opening(f):
+def _opening(f, root=None):
     cwd, txt = None, ''
     for line in open(f, errors='ignore'):
         try:
@@ -179,6 +186,8 @@ def _opening(f):
         except ValueError:
             continue
         cwd = cwd or r.get('cwd')
+        if cwd and root and not _inside(cwd, root):
+            break
         m = r.get('message') if isinstance(r.get('message'), dict) else {}
         if r.get('type') == 'user' and not txt:
             c = m.get('content')
@@ -192,20 +201,20 @@ def claude(a):
     if a.session:
         sessions = [a.session]
     else:
-        enc = re.sub(r'[^A-Za-z0-9]', '-', a.cwd)
-        sessions = sorted(glob.glob(os.path.join(glob.escape(home(a, 'CLAUDE_CONFIG_DIR', '~/.claude')), 'projects',
-                                                 glob.escape(enc) + '*', '*.jsonl')))
+        project_logs = os.path.join(glob.escape(home(a, 'CLAUDE_CONFIG_DIR', '~/.claude')), 'projects')
+        sessions = sorted(glob.glob(os.path.join(project_logs, '*', '*.jsonl')))
     rows = []
     for f in sessions:
-        cwd, txt = _opening(f)
+        cwd, txt = _opening(f, None if a.session else a.cwd)
         if not a.session and not _inside(cwd, a.cwd):
             continue
         rows += claude_file(f, a, (os.path.basename(f)[:8] + ' ' + txt), 'main')
         for g in sorted(glob.glob(os.path.join(f[:-6], 'subagents', 'agent-*.jsonl'))):
             mf = g[:-6] + '.meta.json'
-            desc = json.load(open(mf)).get('description', '?') if os.path.exists(mf) else '?'
+            meta = json.load(open(mf)) if os.path.exists(mf) else {}
+            desc = meta.get('description', '?')
             if a.match in desc:
-                rows += claude_file(g, a, desc, 'sub-agent')
+                rows += claude_file(g, a, desc, 'sub-agent', meta.get('effort'))
     return rows
 
 

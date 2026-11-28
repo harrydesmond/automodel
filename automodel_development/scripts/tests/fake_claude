@@ -3,11 +3,12 @@
 # (an attempt's first session "submits a job": STATE.md + a running countdown read by the test's job_state.sh hook)
 # | stuck (every session ends without collecting its finished jobs) | tokenlimit (sessions whose CLAUDE_CODE_OAUTH_TOKEN
 # is in FAKE_BAD hit a limit, the first FAKE_LIMITS times). FAKE_TOKENS: file receiving the token of each call.
-# FAKE_ARGS: file receiving the arguments of the last call; FAKE_PROMPTS: file receiving one line per call.
+# | hang (never returns). FAKE_ARGS: file receiving the arguments of the last call; FAKE_PROMPTS: one line per call.
 p=$2
 [ -n "${FAKE_ARGS:-}" ] && printf '%s\n' "$@" > "$FAKE_ARGS"
 [ -n "${FAKE_PROMPTS:-}" ] && echo "$p" | tr "\n" " " >> "$FAKE_PROMPTS" && echo >> "$FAKE_PROMPTS"
 [ -n "${FAKE_TOKENS:-}" ] && echo "${CLAUDE_CODE_OAUTH_TOKEN:-none}" >> "$FAKE_TOKENS"
+[ "${FAKE_MODE:-ok}" = hang ] && { sleep 3188; exit 0; }
 if [ "${FAKE_MODE:-ok}" = tokenlimit ]; then     # sessions run with a token listed in FAKE_BAD hit a weekly limit
   case " ${FAKE_BAD:-} " in *" ${CLAUDE_CODE_OAUTH_TOKEN:-none} "*)
     c=${FAKE_COUNTER:?}; n=$(cat "$c" 2>/dev/null || echo 0); echo $((n+1)) > "$c"

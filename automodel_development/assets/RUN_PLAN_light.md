@@ -4,15 +4,16 @@
 > **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`); record approvals and later changes at the bottom.
 > Sections follow the order in which the user should check them: the key settings alone must let them judge the
 > search's size and cost without reading further.
+> Keep it to about 10 KB; settings in force stay in the table, superseded items move to the approvals list.
 
 ## Key settings
 | Setting | Value | Mark |
 |---|---|---|
-| Search size | <M (or stop rule), S, I; candidates or fits per attempt> | |
+| Search size | <M (or stop rule), S, I; expected candidate structures; expected fits per candidate, including nested optimization> | |
 | Agents | <runtime; per direction: one-line task, model, effort; helpers: purpose, model, effort> | |
 | Orchestrator | <model and effort of this session (recorded; the user's standing choice)> | |
 | Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate; how it is enforced> | |
-| Compute and time | <fit caps per allocation; wall-time limit and its kind; where computation runs> | |
+| Compute and time | <candidate or fit cap per allocation; wall-time limit and its kind; where computation runs> | |
 | Pauses | <between meta-iterations (default off)> | |
 
 ## Plan (approved once)
@@ -24,7 +25,7 @@
    **Requirements and checks:** <each requirement a hard search gate / in the score / reported only, and how the
    search enforces each gate; deferred acceptance checks listed separately, with their phase and evidence; complexity
    limits; checks adopted, and omissions that limit a claim>
-4. **Ledger and stop rule:** <fit and elapsed-time caps as one ledger (setup, search, consolidation, protected final
+4. **Ledger and stop rule:** <the approved caps as one ledger (setup, search, consolidation, protected final
    checks); the kind of each limit and how it is enforced; stop rule>
 5. **Authority:** <what you may change without asking>
 

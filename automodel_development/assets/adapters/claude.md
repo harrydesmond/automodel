@@ -4,7 +4,12 @@ Re-check flags and limits with `--help` or the tool definitions when planning, a
 `CONTEXT.md`. No model names here, since line-ups change: offer concrete names from the exposed tool choices or a
 verified list (`--model` accepts names but does not enumerate availability).
 
-- **Questions:** ask the key settings (`SKILL.md`) with AskUserQuestion, recommended option first.
+- **Questions:** ask the key settings (`SKILL.md`) with AskUserQuestion, recommended option first. It takes at most
+  four questions of two to four options, so offer whole configurations (recommended, cheaper, broader) and put the
+  per-direction table in the message.
+- **Harness-only fitting:** at each review, check this iteration's in-session workers' executed commands against
+  harness admissions. Use their session's `subagents/*.jsonl` where available. Inspect a called script if its
+  purpose is unclear. Report confirmed exceptions or missing coverage.
 - **In-session sub-agents:** the Agent tool, with each agent's `model` and `effort` as the approved plan sets them for
   its direction. Launch a meta-iteration's agents in one message, in the background; resume a stopped one with
   SendMessage. The orchestrator is the session's model, chosen by the user (`/model`).
@@ -30,18 +35,18 @@ verified list (`--model` accepts names but does not enumerate availability).
 - **Usage:** completion notices give per-agent tokens and duration; `usage_report.py claude` reads the session logs
   (`~/.claude/projects/`, or `$CLAUDE_CONFIG_DIR`). Local transcripts expire after some weeks: keep prompts and
   returns in the project. The allowance reading (`/usage`) comes from the user.
-- **Usage log:** at each review run `python3 <skill>/scripts/usage_report.py claude --cwd <project> --since <launch>
-  --until <now>` (`--home <dir>` for a separate worker home; UTC times, e.g. the first `time` in
-  `meta_m/launch_manifest.jsonl`) into `meta_m/usage_log.jsonl`; its header explains what it counts.
+- **Usage log:** at each review and at close run `python3 <skill>/scripts/usage_report.py claude --cwd <project>
+  --since <start> --until <end>` for each host and runtime home used (`--home <dir>`); heavy: windows and coverage as
+  in `heavy.md` §3.
 - **Known behaviour:** writes of report-like files by sub-agents are sometimes refused; have them return the text
   (within the summary limit: it enters your context) and save it yourself. A usage-limit stop ends all running
   in-session sub-agents at once: resume each with SendMessage after the reset, harvesting pending jobs first. Detached
   workers stop with a "hit your … limit" (rate_limit, HTTP 429) error, which the launcher waits through.
 - **Orchestrator context:** the orchestrator cannot compact itself, and the runtime compacts automatically only when
   the window is nearly full. When `SKILL.md` (checkpoint) calls for it, ask in the turn's closing message for
-  `/compact`, or for a new session that resumes from `CONTEXT.md` (usually leaner). An in-session sub-agent re-reads its fixed
-  context (system prompt, tools, loaded instruction files) on every call; check its size from the first call in the
-  usage log.
+  `/compact`, or for a new session that resumes from `CONTEXT.md` (usually leaner). An in-session sub-agent re-reads
+  its fixed context (system prompt, tools, loaded instruction files) on every call; check its size from the first call
+  in the usage log.
 - **Login on another machine** (`cluster.md`): run `claude setup-token` once, in a terminal rather than through an
   agent; keep the token in an owner-only file and pass it as `CLAUDE_CODE_OAUTH_TOKEN` in the job script. Several
   accounts, where their terms allow one workload across them: one token file each, listed in order of preference in
