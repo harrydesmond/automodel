@@ -69,13 +69,15 @@ One ledger with four allocations: setup and calibration; search; consolidation; 
 reference refits. Light: fit and elapsed-time caps; heavy: also screens and scored fits per attempt and a compute cap.
 Every training or calibration run is a fit, closed-form ones included, and so is every restart and fold; report
 candidate counts separately. Wall time includes outages and excludes agreed review pauses. An attempt is not a unit of
-compute. Classify each limit and its enforcement (`resources.md` §4).
+compute. Classify each limit and its enforcement (`resources.md` §4). Ask for the usage budget (`SKILL.md`, key
+settings); if the user gives none, plan from estimates and say so.
 
 Apply the required items of `checks.md` and choose conditional ones by cost and stakes; record those adopted and any
 omission that limits a claim.
 
 ## 7. Plan and approval
-Fill the applicable plan template as `RUN_PLAN.md` (heavy: part A now, part B after calibration) and create
-`CONTEXT.md` from its template, with the status, project facts and a pointer to the plan; a fresh agent must be able
-to resume from these two files. Write both to disk first, then present the plan for approval; nothing costly runs
-before it.
+Fill the applicable plan template as `RUN_PLAN.md` (heavy: part A now, part B after calibration), key settings first
+(heavy part A: the setup's, plus a provisional search configuration), and create `CONTEXT.md` from its template,
+with the status, project facts and a pointer to the plan; a fresh agent must be able to resume from these two files.
+Write both to disk first, then ask for approval: the message opens with the key settings (`SKILL.md`), then the other
+decisions still open, then a pointer to the file for the rest. Nothing costly runs before approval.

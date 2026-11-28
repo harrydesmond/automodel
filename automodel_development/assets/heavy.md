@@ -24,18 +24,17 @@ own file (`detached.md`).
   output as a failed work unit with its reason and carries on, since stopping on one would block the attempt.
 
 ## 2. Models and effort (where the runtime exposes them)
-Start with the session's model and the simplest execution path. When measured cost or quality warrants it, offer
-other allocations as options to test, with their estimated cost and uncertainty: a cheaper model for mechanical
-directions, the strongest for directions that must diagnose failures and overturn their brief, or fewer agents at a
-higher level. Name concrete models (adapter), not tiers; none of these allocations has been compared under controlled
-conditions. Effort settings mainly change output tokens: offer lower effort for mechanical directions and check the
-effect in the usage log.
+Set them per direction as in `resources.md` §2. After the pilot and each review, compare each direction's usage with
+the quality of its returns and offer reallocations as options, with their estimated cost and uncertainty: a cheaper
+model or lower effort where the work proved mechanical, a stronger one where a direction failed to diagnose its
+failures, or fewer agents at a higher level. Effort settings mainly change output tokens; check the effect in the
+usage log.
 
 ## 3. Usage log
-At each review record per direction: proposals, screens, scored fits, attempts validated and quarantined, gain over
-its seed, wall time and compute, plus the usage the runtime exposes (calls, context, input, cache, output) and its
-coverage; unavailable fields are unknown, not zero (the adapters say how to collect it). Put a summary line in
-`CONTEXT.md` (allowance readings unknown unless the user supplies them) and, in each progress message, usage against
-the token budget and what the next meta-iteration will change because of it. Missing telemetry does not block a
-search. Whether a usage cap is enforceable depends on an enforcement mechanism, not on telemetry; without one it is
-an estimate (`resources.md` §4).
+At each review record, for the orchestrator and each helper, the usage the runtime exposes, and per direction:
+proposals, screens, scored fits, attempts validated and quarantined, gain over its seed, wall time and compute, plus
+the usage the runtime exposes (calls, context, input, cache, output) and its coverage; unavailable fields are unknown,
+not zero (the adapters say how to collect it). Put a summary line in `CONTEXT.md` (allowance readings unknown unless
+the user supplies them) and, in each progress message, usage against the token budget and what the next meta-iteration
+will change because of it. Missing telemetry does not block a search. Whether a usage cap is enforceable depends on an
+enforcement mechanism, not on telemetry; without one it is an estimate (`resources.md` §4).

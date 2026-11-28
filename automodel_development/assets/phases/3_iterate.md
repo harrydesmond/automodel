@@ -12,12 +12,13 @@ Diagnose the baseline or the last review: where the error is, what limits it and
 direction aimed at a failing region or gate is worth an agent only once you know what drives it. Choose agents
 iterating (default) or batch proposals (for cheap, compact candidates fitted centrally); hybrids are allowed. Choose
 the execution mode (`resources.md` §2; `detached.md` if applicable). Use the approved light plan or heavy part B,
-filling missing decisions from the plan and `resources.md` (heavy model options: `heavy.md` §2).
+filling missing decisions from the plan and `resources.md` (models and effort: §2).
 
 ## Each meta-iteration m
 ### 1. Launch
 Checkpoint the active meta-iteration, protocol version, incumbent, remaining budget and next action in `CONTEXT.md`.
-Before launching, report m of M, the best eligible score, the remaining allowance and when the next update is due.
+Before launching, report m of M, the best eligible score, each direction's model and effort, the remaining allowance
+and when the next update is due.
 
 Give each direction its seed (the baseline or the review's choice; the incumbent per target where there are several),
 its hypothesis, whether it is exploratory, its references and scope, and the brief of `assets/COMMON_PROMPT.md` (a file
@@ -59,7 +60,8 @@ leaderboard, failures and, where defined, the score cost of complexity. Use fres
   fixes, then promote or revert them; merge duplicated tools into the harness, with tests, and tell the next workers.
   Test harness changes on a copy before swapping them in; changed scores need a new protocol version and comparable
   rescores.
-- Record proposals, screens and fits against the allowance, and a usage summary (heavy: `heavy.md` §3).
+- Record proposals, screens and fits against the allowance, and a usage summary covering the orchestrator, the
+  directions and any helpers (heavy: `heavy.md` §3).
 - Re-orient in `review.md`: what the results, failures included, imply about the mechanism and which families are now
   less plausible; whether gains are structural or come from added flexibility (`checks.md`, uncertainty; matched parent
   refits and complexity controls where relevant); remaining systematic residuals; whether the variables or
@@ -71,10 +73,20 @@ leaderboard, failures and, where defined, the score cost of complexity. Use fres
   budget, pending receipts, next action) before another launch, and checkpoint (`SKILL.md`).
 
 ### 4. Report and continue
-Report the eligible incumbent and its attempt, diagnostic failures, what changed, budget spent and remaining, and the
-next plan (heavy: usage against the estimate where available). Pause as agreed; otherwise continue within the delegated
-authority until the stop rule, M or the allocation's end. Stopping and cancelling follow `SKILL.md`: keep completed
-work, and collect or record pending receipts.
+Report the eligible incumbent and its attempt, diagnostic failures, what changed, and budget spent and remaining
+(heavy: usage against the estimate where available).
+
+Light: the settings stay as approved; report them and continue until the stop rule, M or the allocation's end.
+
+Heavy: end with a reasoned recommendation: another meta-iteration, or ending the search (consolidation, then Phase 4
+on the user's confirmation). Ground it in the review (remaining headroom and systematic residuals, which hypotheses
+are still informative, the stop rule, the expected gain of another meta-iteration against its cost) and name the
+alternative. If continuing, the next plan opens with the next meta-iteration's key settings (S, I, each direction's
+task, model and effort and why they suit that task, its usage estimate), chosen afresh from the review rather than
+carried over, set out as at approval and asked of the user before launching (`SKILL.md`), unless they were set in
+advance for an unattended period.
+
+Either way, stopping and cancelling follow `SKILL.md`: keep completed work, and collect or record pending receipts.
 
 ## Ending the search
 After a planned end, or a stop once the user authorises consolidation, spend the consolidation allocation on refits
@@ -85,7 +97,8 @@ final-check allocation.
 Recommend the finalists and the primary candidate under the rule, with gate values, trade-offs, and the options if no
 finalist is eligible (continue work, change the requirement, or no eligible result). Changes to gates or the rule
 need approval, a new version and rescores; the original result is still reported. Report the score progression
-(plot), structural gains, usage, time and compute, and the cost of another meta-iteration. Record "awaiting
+(plot), structural gains, usage, time and compute, and the cost of another meta-iteration, with a reasoned
+recommendation to finalise or to continue (and with which directions and agents). Record "awaiting
 completion decision" and wait for the user: go to Phase 4 only on explicit confirmation that the search is complete,
 and return to Setup (numbering on, the primary candidate as incumbent) only on an explicit request to continue. Stop
 owned processes once their work has ended, reconcile queued jobs and record unresolved work. Update `CONTEXT.md`:

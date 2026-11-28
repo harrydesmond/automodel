@@ -2,6 +2,18 @@
 
 > Light search. Copy to the project root as `RUN_PLAN.md`: the authoritative record of decisions. Mark each line
 > **[user chose]**, **[delegated]** or **[proposed]** (`SKILL.md`); record approvals and later changes at the bottom.
+> Sections follow the order in which the user should check them: the key settings alone must let them judge the
+> search's size and cost without reading further.
+
+## Key settings
+| Setting | Value | Mark |
+|---|---|---|
+| Search size | <M (or stop rule), S, I; candidates or fits per attempt> | |
+| Agents | <runtime; per direction: one-line task, model, effort; helpers: purpose, model, effort> | |
+| Orchestrator | <model and effort of this session (recorded; the user's standing choice)> | |
+| Usage budget | <the user's allowance (reading, or "not given"); share for this run; estimate; how it is enforced> | |
+| Compute and time | <fit caps per allocation; wall-time limit and its kind; where computation runs> | |
+| Pauses | <between meta-iterations (default off)> | |
 
 ## Plan (approved once)
 1. **Goal and data:** <what the model is for; files and rows used>
@@ -12,9 +24,9 @@
    **Requirements and checks:** <each requirement a hard search gate / in the score / reported only, and how the
    search enforces each gate; deferred acceptance checks listed separately, with their phase and evidence; complexity
    limits; checks adopted, and omissions that limit a claim>
-4. **Work:** <fit and elapsed-time caps as one ledger (setup, search, consolidation, protected final checks); the kind
-   of each limit and how it is enforced; initial M, S, I; stop rule; where computation runs>
-5. **Authority and progress:** <what you may change without asking; pause between meta-iterations (default off)>
+4. **Ledger and stop rule:** <fit and elapsed-time caps as one ledger (setup, search, consolidation, protected final
+   checks); the kind of each limit and how it is enforced; stop rule>
+5. **Authority:** <what you may change without asking>
 
 ## Approvals and changes
 - <date> — <version> approved by the user (<scope>)

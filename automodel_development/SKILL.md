@@ -37,13 +37,25 @@ This section is the one authority on approval, selection, completion, stopping a
   only for a changed objective or protocol, work outside the delegated authority, a material budget increase, an
   unresolved final trade-off, or completion. A skipped or partly answered question stays open; never settle it
   unseen.
+- **Key settings, never silent.** The settings that fix the search's size and cost are the user's to choose: M (or the
+  stop rule), S and I; the agents' runtime and the model and effort of each direction and of any other agent the run
+  starts (helpers, a remote orchestrating session); the usage budget (the user's allowance, or that they decline to
+  give it, and the share this run may use); compute and wall-time limits. Ask for them directly, with the runtime's
+  structured question tool where it has one, giving your recommendation and its estimated usage. Every message asking
+  to approve a plan or plan part opens with these settings, so the user can approve without opening the file; a
+  setting shown only inside the file is not settled. The orchestrator's own model and effort are the user's standing
+  choice: record them, and suggest a change only if they look clearly unsuitable, at a checkpoint where a fresh
+  session resumes (switching mid-conversation forfeits the cached context). Heavy searches choose S, I and each
+  direction's model and effort again before every meta-iteration, from its review, unless the user set them in advance
+  for an unattended period; light searches fix them at approval and run to completion.
 - **Selection and completion.** Recommend the finalists and the primary candidate under the rule. A clear winner
   becomes the primary candidate without asking; unresolved trade-offs, unmet requirements or changed claims go to the
   user. Heavy searches report the finalists regardless. Phase 4 starts only on the user's explicit confirmation that
   the search is complete; until then record "awaiting completion decision" and continue only on request, within the
   approved allowance.
-- **Progress.** Report before launches, during long work and after each meta-iteration; pause between them as agreed
-  (default: light continues, heavy pauses).
+- **Progress.** Report before launches, during long work and after each meta-iteration (heavy: ending with a reasoned
+  recommendation of what to do next, `phases/3_iterate.md` §4); pause between meta-iterations as agreed (default:
+  light continues, heavy pauses).
 - **Endings.** A planned end (stop rule, M, or search allocation spent) opens consolidation; Phase 4 opens the
   protected final-check allocation. A stop (the user asks to stop) takes effect before any further submission: create
   `STOP` in the active `meta_m/` during a meta-iteration (the launcher and harness check it), otherwise in the
@@ -52,8 +64,10 @@ This section is the one authority on approval, selection, completion, stopping a
   `STOP` first. A cancellation (user request, or an execution limit, `resources.md` §4) also ends owned sessions and
   cancels owned jobs from their receipts; record losses and verify cleanup. A submission cutoff cancels no admitted
   work.
-- **Checkpoint.** Update `CONTEXT.md` at phase and review boundaries. Refresh or compact your context when it grows
-  large, with the runtime's mechanism, asking the user only where they must act.
+- **Checkpoint.** Update `CONTEXT.md` at phase and review boundaries. Compact or refresh your context only at a
+  boundary where the user can act and no owned agent is running (a heavy pause, the completion decision, the start
+  of Phase 4), and only when the next stretch of work might not fit: an automatic compaction mid-review loses more
+  than one at a boundary. Update `CONTEXT.md` first; where the user must act, ask in the turn's closing message.
 
 ## Supporting material
 `<skill>` is this folder. Follow phase references to the plan and context templates, `checks.md`, `resources.md`,

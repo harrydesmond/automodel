@@ -49,7 +49,8 @@ much more than planned. Diagnose where the baseline fails (regions, groups, regi
 that stay fixed.
 
 ## 5. Calibration and approval (heavy)
-Update the estimates (`resources.md` §4), complete part B and obtain approval.
+Update the estimates (`resources.md` §4), complete part B with its key settings first, and obtain approval as in
+Phase 1 §7.
 
 ## Context dump
 Update `CONTEXT.md` with scores, harness commands and tests, time and memory, and calibration; checkpoint (`SKILL.md`).

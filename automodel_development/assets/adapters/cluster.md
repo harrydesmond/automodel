@@ -2,8 +2,9 @@
 
 When evaluations run on a cluster, the launcher can run there as well, in a long scheduler job on a compute node, so
 workers submit and collect jobs directly, the meta-agent stays local and nothing depends on the user's machine. If the
-user's instructions, memory or an earlier project record a working setup, reuse it: verify it with one short job
-rather than setting it up again. Otherwise it needs:
+user's instructions, memory or an earlier project record a working setup for unattended agent sessions on that cluster
+(where each CLI and its credential live, the agent home, a tested job script), follow it end to end for the
+orchestrator's runtime: verify it with one short job rather than installing or logging in again. Otherwise it needs:
 - The CLI installed on the cluster; compute nodes that reach the model API and, if workers submit, may submit jobs.
 - A tree holding only what workers need (code, data, brief), with no instruction files in or above it unless
   intended; check it matches the local copy before each launch.

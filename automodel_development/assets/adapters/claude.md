@@ -4,8 +4,9 @@ Re-check flags and limits with `--help` or the tool definitions when planning, a
 `CONTEXT.md`. No model names here, since line-ups change: offer concrete names from the exposed tool choices or a
 verified list (`--model` accepts names but does not enumerate availability).
 
-- **In-session sub-agents:** the Agent tool, with per-agent `model` and `effort` (set effort only when the approved
-  plan asks for it). Launch a meta-iteration's agents in one message, in the background; resume a stopped one with
+- **Questions:** ask the key settings (`SKILL.md`) with AskUserQuestion, recommended option first.
+- **In-session sub-agents:** the Agent tool, with each agent's `model` and `effort` as the approved plan sets them for
+  its direction. Launch a meta-iteration's agents in one message, in the background; resume a stopped one with
   SendMessage. The orchestrator is the session's model, chosen by the user (`/model`).
 - **Detached workers:** `claude -p "<prompt>" --model <model> --effort <low|medium|high|xhigh|max>` plus the approved
   permission flags in `AM_CLAUDE_FLAGS`: `--permission-mode default`, in which a headless session is refused anything
@@ -36,8 +37,9 @@ verified list (`--model` accepts names but does not enumerate availability).
   (within the summary limit: it enters your context) and save it yourself. A usage-limit stop ends all running
   in-session sub-agents at once: resume each with SendMessage after the reset, harvesting pending jobs first. Detached
   workers stop with a "hit your … limit" (rate_limit, HTTP 429) error, which the launcher waits through.
-- **Orchestrator context:** the orchestrator cannot compact itself; at checkpoints ask the user to `/compact`, or to
-  start a new session that resumes from `CONTEXT.md` (usually leaner). An in-session sub-agent re-reads its fixed
+- **Orchestrator context:** the orchestrator cannot compact itself, and the runtime compacts automatically only when
+  the window is nearly full. When `SKILL.md` (checkpoint) calls for it, ask in the turn's closing message for
+  `/compact`, or for a new session that resumes from `CONTEXT.md` (usually leaner). An in-session sub-agent re-reads its fixed
   context (system prompt, tools, loaded instruction files) on every call; check its size from the first call in the
   usage log.
 - **Login on another machine** (`cluster.md`): run `claude setup-token` once, in a terminal rather than through an

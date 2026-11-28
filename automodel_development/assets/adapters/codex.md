@@ -3,6 +3,8 @@
 Re-check flags and limits with `--help` and the exposed tools when planning, and record what you confirmed in
 `CONTEXT.md`. Offer models as concrete names from a verified list.
 
+- **Questions:** use a structured question tool if one is exposed; otherwise put the key settings (`SKILL.md`) at
+  the top of the approval message as a short numbered list, each with its recommended value.
 - **In-session:** use exposed agent tools and limits. Full-history forks may require inherited model/effort; supply
   a fresh brief when overriding them. Check effective capacity before launching S agents.
 - **Detached:** `codex exec -m <model> -c 'model_reasoning_effort="<effort>"' -C <project> -o <reply>

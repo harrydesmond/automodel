@@ -15,9 +15,17 @@ does not expose.
 - **In-session:** independent briefs, run in parallel within capacity, reviewed on completion; fresh agents each
   meta-iteration where supported.
 - **Detached:** for long work, `detached.md` and the applicable adapter. The supplied Linux launcher covers the
-  runtimes that have adapters; another runtime needs a compatible adapter or project launcher.
+  runtimes that have adapters; another runtime needs a compatible adapter or project launcher. When evaluations run
+  on a cluster, or the run should continue while the user's machine is off, offer to run the launcher there
+  (`adapters/cluster.md`), first looking in the user's instructions and memory for a tested unattended setup.
 - **Sequential:** without delegation, work the S directions in turn in this session, each with its own notes and
   records and one shared budget, then review as usual. Record that they shared context and were not independent.
+- **Models and effort** (where the runtime exposes them): workers use the orchestrator's own runtime unless the user
+  asks for another. Recommend a model and effort for each direction from what it must do, not from the orchestrator's
+  own setting: the strongest for directions that must diagnose failures or overturn their brief, a cheaper model or
+  lower effort for mechanical ones; directions usually differ. Name concrete models (adapter) and an effort for every
+  model offered, with each option's estimated usage. None of these allocations has been compared under controlled
+  conditions.
 
 ## 3. Waiting and context (worker briefs)
 Measure calls, context, cached and uncached input, output, latency
@@ -68,4 +76,4 @@ for distinct untested hypotheses. Reassess the number of directions each time an
 have become compatible or converge; keep separate directions where diversity is informative. Diagnose wasted fits
 before changing allocations, and persistent gate failures before proposing continued work, a changed requirement or
 no eligible result. Record the reasons, report the next plan and seek approval for changes outside the delegated
-authority.
+authority (heavy: the next meta-iteration's key settings always, `phases/3_iterate.md` §4).
