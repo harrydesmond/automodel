@@ -9,8 +9,10 @@ and the cost of rerunning; it never substitutes for search breadth.
   comparable candidates and references rescored.
 - **Evaluator tests** (Phase 2), also of acceptance and reporting code: known passes and failures, expected coverage,
   finite values, named populations and denominators. Test scoring, ties, rounding, fixed literals and complexity
-  against the plan's accounting, with one implementation for references and candidates and canonical rewrites applied
-  consistently. A literal chosen after reading a fitted value counts as a fitted constant.
+  against the plan's accounting, with one implementation of scoring and of each gate for references and candidates and
+  canonical rewrites applied consistently. A literal chosen after reading a fitted value counts as a fitted constant.
+  Run every building block of the agreed search space (operator, primitive, layer, input) once through the harness;
+  repair a defective one with approval or report it before the loop. Narrowing the agreed search space needs approval.
 - **Recorded evaluations** (Phase 2), screens, failures and start counts included; tables and fronts come only from
   the records.
 - **Budget enforced** by the harness, charged at submission.
@@ -65,7 +67,7 @@ it limits a claim.
 - *Loss shares:* which rows dominate the objective; whether a subsample objective transfers to the full data.
 - *Constraints analytically* (singular arguments, bounds) where sampling can miss them; a constant penalty for
   infeasible candidates creates plateaus where optimizers stop and report success.
-- *Operators and interfaces* tested when introduced (not an enumeration of the search space).
+- *Operators and interfaces* added during the search, tested when introduced (not an enumeration of the search space).
 - *Machine budgets:* parallel agents on one machine need core and memory budgets.
 
 **Iterate**
@@ -83,6 +85,8 @@ it limits a claim.
 - *Surroundings:* test every finalist, refits and add-on corrections included, on the agreed surrounding domain and
   limits (flexible parts can blow up just outside the fitted domain). Loss, regularisation or taper changes that alter
   the objective or requirements need approval.
+- *Conditioning:* parameterise new terms so that their coefficients are of order one on the training data (scaled
+  inputs or features), so that bounds, starts and step sizes mean the same across candidates.
 - *Identifiability:* flag parameters at bounds, running away or trading off; report it for finalists.
 
 **Finalize**

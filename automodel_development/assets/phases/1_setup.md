@@ -29,7 +29,8 @@ had, or label the difference.
 
 ## 2. Existing code and data
 Identify reusable code, data identity, variables, units, cleaning, groups and independent datasets (kept for
-replication); choose informative, affordable references (`checks.md`).
+replication); choose informative, affordable references (`checks.md`). If a target, reference or result the user names
+cannot be found or reproduced, say so and agree a substitute before approval.
 
 ## 3. Objective
 - Agree the training objective and reported metrics, runtime and memory included. Classify each requirement as a hard

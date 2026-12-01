@@ -16,8 +16,8 @@ Use the simplest execution the runtime supports. Record in `CONTEXT.md` the eval
 worker capacity; permitted tools, write roots and network access; the completion mechanism; process lifetime; recovery
 and cancellation of owned work; and the model, effort and usage controls available. Assume nothing the runtime does
 not expose.
-- **In-session:** independent briefs, run in parallel within capacity and reviewed on completion; fresh agents each
-  meta-iteration where supported.
+- **In-session:** independent briefs without the orchestrator's history, run in parallel within capacity and reviewed
+  on completion; fresh agents each meta-iteration where supported.
 - **Detached:** for long work, `detached.md` and the adapter's detached section. The supplied launcher covers the
   runtimes with adapters; others need a compatible adapter or project launcher. When evaluations run on a cluster, or
   the run should continue with the user's machine off, offer to run the launcher there (`adapters/cluster.md`), first

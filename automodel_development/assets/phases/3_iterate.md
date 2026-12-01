@@ -55,9 +55,11 @@ defined, the score cost of complexity. Use fresh agents each round where availab
 - Within the allowance, refit the shortlist from its optima and new starts with comparable settings (`checks.md`,
   convergence), on the full training data if search fits used a subsample. Recombine compatible components after
   checking their interfaces; choose seeds, keeping distinct valid families for exploration.
-- Independently verify consequential claims (floors, infeasibility, null directions). Reproduce and test logged tool
-  fixes, then promote or revert them; merge duplicated tools into the harness with tests and tell the next workers.
-  Test harness changes on a copy first; changed scores need a new protocol version and comparable rescores.
+- Independently verify consequential claims (floors, infeasibility, null directions, a report that an incumbent fails
+  a gate) and record each resolution. Reproduce and test logged tool fixes, then promote or revert them; merge
+  duplicated tools into the harness with tests and tell the next workers. Test harness changes on a copy first;
+  changed scores or gate checks need a new protocol version, comparable rescores and the gates re-applied to the
+  incumbents and finalists.
 - Record candidates, screens and fits against the allowance and a usage summary covering the orchestrator, directions
   and helpers (heavy: `heavy.md` §3), with identifiable overhead and its coverage; where overhead exceeds the work it
   supports, propose a simpler next round.

@@ -15,20 +15,23 @@ sealed.
 First refit the controlled references in the final comparison with the finalists' convergence protocol (`checks.md`),
 so that gains are not measured against under-converged fits. For the finalists, exercise the acceptance-check script
 and the interface through which the model will be used, on development data, including relevant branches and
-boundaries. Record failures; repair only within scope, then revalidate and freeze the model, fitted state and
-evaluation dependencies (the model tested must be the model selected), and verify their identities when evaluating or
-reporting. Heavy: generate the gate decision from complete records; missing, non-finite or insufficient coverage
-cannot pass.
+boundaries. Run any permitted final refit first; if it fails or leaves the feasible region, report that and agree
+which fitted state is tested. Record failures; repair only within scope, then revalidate and freeze the model, fitted
+state and evaluation dependencies (the model tested must be the model selected), and verify their identities when
+evaluating or reporting. Heavy: generate the gate decision from complete records; missing, non-finite or insufficient
+coverage cannot pass.
 
 ## 2. External check, if agreed
 Before opening reserved evidence, commit a pre-registration to version control (or, without it, an immutable versioned
 bundle): the frozen finalists, the primary candidate, the eligible baseline, any agreed comparator and its role, the
 decision rule, the claims and the effect of any prior exposure identified in Phase 1. The user approves it when the
 final choice went to them or it departs from the approved plan. Check that a clean checkout (or the bundle) recovers
-the exact model, fitted state, data, dependencies and analysis and runs the checks. Apply the registered check and
-report all agreed metrics for every finalist tested. A predictive claim for the primary is confirmatory only with
-independent evidence or an analysis that accounts for its prior use; preferring another finalist for its reserved-data
-score is exploratory unless the analysis accounts for that selection.
+the exact model, fitted state, data, dependencies and analysis and runs the checks. Apply the registered check to the
+finalists, the baseline and any comparator together (scoring them is part of the one check, not a further look) and
+report all agreed metrics for each; acceptance follows the registered decision rule, not the gates alone. A
+predictive claim for the primary is confirmatory only with independent evidence or an analysis that accounts for its
+prior use; preferring another finalist for its reserved-data score is exploratory unless the analysis accounts for
+that selection.
 
 Without external evidence, reverify the winner from its records within the allowance, identify anything not rechecked
 and qualify predictive claims for adaptive selection: validation gains can shrink on independent data, and agreement
@@ -40,7 +43,8 @@ Preserve original outcomes and version changes; recheck affected claims and test
 tolerance. Corrected evaluation of frozen candidates and the reference may reuse evidence, labelled as such. Data used
 to choose revisions become development evidence: new independent predictive claims need fresh evidence or an
 exploratory label. Deterministic constraints remain reusable. Re-reading a spent set for added statistics needs the
-user's approval and a label.
+user's approval and a label. A later result showing an accepted model losing to its baseline or comparator reopens the
+recorded decision and any defaults shipped with the model.
 
 ## 4. Record
 In `CONTEXT.md`: decision (accept / exploratory / no useful improvement / do not use), selected model and entry point,
