@@ -24,11 +24,13 @@ coverage cannot pass.
 ## 2. External check, if agreed
 Before opening reserved evidence, commit a pre-registration to version control (or, without it, an immutable versioned
 bundle): the frozen finalists, the primary candidate, the eligible baseline, any agreed comparator and its role, the
-decision rule, the claims and the effect of any prior exposure identified in Phase 1. The user approves it when the
+decision rule, the acceptance rule (which reserved-data result accepts each finalist over the baseline, and what is
+used otherwise), the claims and the effect of any prior exposure identified in Phase 1. The user approves it when the
 final choice went to them or it departs from the approved plan. Check that a clean checkout (or the bundle) recovers
 the exact model, fitted state, data, dependencies and analysis and runs the checks. Apply the registered check to the
 finalists, the baseline and any comparator together (scoring them is part of the one check, not a further look) and
-report all agreed metrics for each; acceptance follows the registered decision rule, not the gates alone. A
+report all agreed metrics for each; acceptance follows the registered acceptance rule, not the gates alone or a
+rule chosen after the results. A
 predictive claim for the primary is confirmatory only with independent evidence or an analysis that accounts for its
 prior use; preferring another finalist for its reserved-data score is exploratory unless the analysis accounts for
 that selection.

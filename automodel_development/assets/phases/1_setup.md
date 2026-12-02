@@ -30,7 +30,8 @@ had, or label the difference.
 ## 2. Existing code and data
 Identify reusable code, data identity, variables, units, cleaning, groups and independent datasets (kept for
 replication); choose informative, affordable references (`checks.md`). If a target, reference or result the user names
-cannot be found or reproduced, say so and agree a substitute before approval.
+cannot be found or reproduced, say so and agree a substitute before approval. Apply a restriction to content, not to
+whole files: inspect what a restricted source holds and keep its permitted parts.
 
 ## 3. Objective
 - Agree the training objective and reported metrics, runtime and memory included. Classify each requirement as a hard
@@ -49,7 +50,9 @@ cannot be found or reproduced, say so and agree a substitute before approval.
 - Predictive selection with an unpenalised score uses a validation set or grouped, stratified or time-ordered
   cross-validation. A descriptive in-sample comparison needs explicit complexity limits and makes no independent
   predictive claim. An agreed information criterion may use all development data, but its penalty does not remove
-  adaptive-selection optimism. Set a hybrid's penalty against the noise of its held-out score.
+  adaptive-selection optimism. Set a hybrid's penalty against the noise of its held-out score. For claims forward in
+  time, one validation block cannot reveal a change of regime: select on several rolling-origin blocks, or at least
+  check the finalists on them.
 - Read back the rule: "Among candidates passing [hard search gates, over their domain], rank by [score and direction],
   with [tie grouping and promotion margin]; [other checks] are reported only." Show how a known reference ranks or is
   excluded (computed if cheap) and which references the gates exclude; list deferred acceptance checks separately.
@@ -99,7 +102,7 @@ Fill the plan template as `RUN_PLAN.md` (heavy: part A now, with a provisional s
 calibration) and `CONTEXT.md` from its template; a fresh agent must be able to resume from these two files. Write both
 before asking for approval. The approval message opens with the key settings and your recommendation (`SKILL.md`),
 then shows the rule on the reference and the open choices most likely to change the outcome (claim, score, reserved
-evidence, comparator, gate exclusions), each with your recommendation and the alternative, then links the plan. Cheap
-checks the plan needs (timing, fixture tests, one short verification job) may run before approval; defer costly
-feasibility or comparison work to approved setup. Superseded decisions move to the plan's approvals list or its linked
-archive.
+evidence, comparator, gate exclusions, inputs a restriction excludes beyond those the user named), each with your
+recommendation and the alternative, then links the plan. Cheap checks the plan needs (timing, fixture tests, one
+short verification job) may run before approval; defer costly feasibility or comparison work to approved setup.
+Superseded decisions move to the plan's approvals list or its linked archive.

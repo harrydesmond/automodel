@@ -22,7 +22,9 @@
 2. **Decision rule:** "Among candidates passing <hard search gates, over which domain>, rank by <score, direction,
    tie grouping, margin needed to replace the incumbent>; <other checks> are reported only." Shown on: <a known
    reference, computed if cheap, and how it is ranked or rejected; known references the gates exclude>
-3. **Evaluation:** <evaluator; references; fit settings; external check or "none: exploratory, no independent check">
+3. **Evaluation:** <evaluator; references, and which are refitted under the candidates' protocol; fit settings;
+   external check and the result that accepts a finalist over the baseline, or "none: exploratory, no independent
+   check">
    **Requirements and checks:** <each requirement a hard search gate / in the score / reported only, and how the
    search enforces each gate; deferred acceptance checks listed separately, with their phase and evidence; complexity
    limits; checks adopted, and omissions that limit a claim>

@@ -30,10 +30,11 @@ earlier ones to the approvals list.
 3. **Requirements:** <each a hard search gate, penalised or reported only, with statistic, population and how the
    search enforces each gate; deferred acceptance checks separately, with their phase and evidence>
 4. **External evidence:** <reserved data and how they are locked; prior exposure; what may be refitted at the final
-   check; fresh evidence for later claims; or none, with what that leaves unpriced (`phases/1_setup.md` §4)>
+   check; the result that accepts a finalist over the baseline; fresh evidence for later claims; or none, with what
+   that leaves unpriced (`phases/1_setup.md` §4)>
 5. **Search space:** <operators, constants and literals allowed; complexity accounting; forbidden tricks>
 6. **Data:** <files, cleaning, splits or folds; provenance of inherited parameters>
-7. **References:** <which, at which settings; expected time>
+7. **References:** <which, at which settings; which are refitted under the candidates' protocol; expected time>
 8. **Ledger:** <the ledger and caps of `phases/1_setup.md` §6, seeds/restarts per stage; the kind of each limit and
    how it is enforced>
 9. **Execution details:** <if detached, worker permissions (write roots, network, compute) and where the launcher

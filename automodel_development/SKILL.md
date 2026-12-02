@@ -66,9 +66,11 @@ This section is the one authority on approval, selection, completion, stopping a
 - **Checkpoint.** Update `CONTEXT.md` (the user's status page and the resume index) at phase and review boundaries,
   status fields first. Where the project has an instruction file the runtime loads automatically (`CLAUDE.md`,
   `AGENTS.md`), or the user's instructions require their own start-up or log files, keep those, keep run state out of
-  them, and add a line pointing to `CONTEXT.md` and `RUN_PLAN.md`. If context is tight, checkpoint before the next
-  long step. Request a manual refresh only at an agreed pause with no active agent, where the runtime supports it.
-  Update `CONTEXT.md` first; where the user must act, ask in the turn's closing message.
+  them, and add a line pointing to `CONTEXT.md` and `RUN_PLAN.md`. Never create such a file or write run rules into
+  one: later turns present its contents as the user's instructions. Rules go in `RUN_PLAN.md`; never attribute text
+  you wrote to the user. If context is tight, checkpoint before the next long step. Request a manual refresh only at
+  an agreed pause with no active agent, where the runtime supports it. Update `CONTEXT.md` first; where the user must
+  act, ask in the turn's closing message.
 
 ## Supporting material
 `<skill>` is this folder. The phases name the templates, `checks.md`, `resources.md`, `heavy.md`, `COMMON_PROMPT.md`,

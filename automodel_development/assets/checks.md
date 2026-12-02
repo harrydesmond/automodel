@@ -11,8 +11,10 @@ and the cost of rerunning; it never substitutes for search breadth.
   finite values, named populations and denominators. Test scoring, ties, rounding, fixed literals and complexity
   against the plan's accounting, with one implementation of scoring and of each gate for references and candidates and
   canonical rewrites applied consistently. A literal chosen after reading a fitted value counts as a fitted constant.
-  Run every building block of the agreed search space (operator, primitive, layer, input) once through the harness;
-  repair a defective one with approval or report it before the loop. Narrowing the agreed search space needs approval.
+  Run every building block of the agreed search space (operator, primitive, layer, input) once through the harness,
+  using the project's own implementation where one exists, and check that what fixed components (solvers, gates,
+  reporting) assume about the model still holds for what the block produces; repair a defective one with approval or
+  report it before the loop. Narrowing the agreed search space needs approval.
 - **Recorded evaluations** (Phase 2), screens, failures and start counts included; tables and fronts come only from
   the records.
 - **Budget enforced** by the harness, charged at submission.
@@ -20,19 +22,26 @@ and the cost of rerunning; it never substitutes for search breadth.
   procedure (an early-stopping rule or fixed schedule is part of the estimator): record each fit's stop reason against
   an agreed criterion; refit from the recorded optima plus new starts; compare the variation of the selection score
   with the claimed gain. A worse result on the same objective never overwrites a better valid fit; repeated starts
-  show stability, not a global optimum. Apply this depth to all candidates only when the cost preserves the approved
-  breadth. Keep the score's definition rather than optimising a different combined objective.
+  show stability, not a global optimum. Apply this depth to all candidates whenever the cost preserves the approved
+  breadth: unused time or compute is no reason for shallow fits. Keep the score's definition rather than optimising a
+  different combined objective.
+- **Nested references refitted** (Phases 2 and 4): when candidates modify a reference (a null setting recovers it),
+  refit the reference's own parameters under the candidates' protocol, or jointly with the modification, before
+  crediting any gain to structure; start from the supplied values where permitted and report the recalibration's own
+  effect.
 - **External evidence** (if any): locked before any scoring, exposure recorded, pre-registered before use (Phases 1
   and 4).
 
 ## Uncertainty and references
 - *Uncertainty:* paired resampling for fixed-candidate comparisons, respecting groups and time order. Keep sampling,
   fitting and adaptive-selection uncertainty separate: bootstrap intervals or fold variation do not remove search
-  optimism, and independent predictive claims may need an untouched check or nested evaluation.
+  optimism, and independent predictive claims may need an untouched check or nested evaluation. A gain smaller than
+  the change from recalibrating the reference alone is not evidence for the structure.
 - *References:* where informative and affordable, simple baselines and a strong alternative from another model family,
   on the same domain and target, with input/output conventions verified on reference cases, each reproduced at its
   declared settings. References whose fitting the plan controls get the finalists' convergence refits and, for
-  structural comparisons, a matched fitting budget. Keep a fixed (published or pretrained) reference as it is, with
+  structural comparisons, a matched fitting budget. Keep a fixed (published or pretrained) reference that the
+  candidates do not modify as it is, with
   its provenance and how its training data and budget differ; a fair comparison does not require retraining every
   reference with the candidate optimizer.
 - *A reported failure of another method:* reproduce the source criterion on permitted development inputs where
@@ -67,7 +76,8 @@ it limits a claim.
 - *Loss shares:* which rows dominate the objective; whether a subsample objective transfers to the full data.
 - *Constraints analytically* (singular arguments, bounds) where sampling can miss them; a constant penalty for
   infeasible candidates creates plateaus where optimizers stop and report success.
-- *Operators and interfaces* added during the search, tested when introduced (not an enumeration of the search space).
+- *Operators and interfaces* added during the search, tested when introduced as in the evaluator tests (not an
+  enumeration of the search space).
 - *Machine budgets:* parallel agents on one machine need core and memory budgets.
 
 **Iterate**

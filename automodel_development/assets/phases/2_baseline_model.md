@@ -44,10 +44,10 @@ and the model, effort, calls and context the runtime exposes; revise the size cl
 dependencies outside the reference environment, derive the brief's data facts from the data, and note reusable tools.
 
 ## 4. References and baseline
-Score the agreed references and the baseline at their declared settings; refit deeply only likely incumbents
-(controlled references in the final comparison are refitted in Phase 4). Tell the user before work that will cost much
-more than planned. Diagnose where the baseline fails (regions, groups, regimes) and the error from components that
-stay fixed.
+Score the agreed references and the baseline at their declared settings, and refit a reference that the candidates
+modify under their protocol (`checks.md`); refit deeply only likely incumbents (controlled references in the final
+comparison are refitted in Phase 4). Tell the user before work that will cost much more than planned. Diagnose where
+the baseline fails (regions, groups, regimes) and the error from components that stay fixed.
 
 ## 5. Calibration and approval (heavy)
 Update the estimates (`resources.md` §4), complete part B and obtain approval as in Phase 1 §7.
