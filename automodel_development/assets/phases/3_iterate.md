@@ -1,106 +1,87 @@
 ---
 name: iterate
-entry: Phase 2 done and the search plan approved; status says Phase 3 (resume the active meta-iteration from its recorded state).
-exit: The search has ended (stop rule, budget, M or the user), CONTEXT.md records the finalists and the primary candidate (or that no eligible candidate exists), and the user has confirmed the search is complete.
-description: Third and main phase. Run M meta-iterations of S directions with I attempts or proposal rounds each, using the approved execution mode; review, report and re-plan within budget.
+description: Third and main phase. Orchestrate meta/inner agent loop. Guide user in choosing iteration parameters, spawn S parallel sub-agents per meta-iteration each running I sequential structural modifications, review results across agents, and repeat for M meta-iterations until user is satisfied with validation performance.
+entry: CONTEXT.md exists; end-to-end pipeline verified for baseline model. If `meta_*/` directories already exist, resume from the highest completed meta-iteration rather than restarting.
+exit: User satisfied with validation performance; CONTEXT.md updated with final summary and self-sufficient for Phase 4
 ---
 
 # Phase 3 — Iterate
 
-## Setup
-Diagnose the baseline or the last review: where the error is, what limits it and which hypotheses are informative; aim
-a direction at a failing region or gate only once you know what drives it. Choose iterating agents (default), batch
-proposals (cheap, compact candidates fitted centrally) or a hybrid, and the execution mode (`resources.md` §2). Fill
-missing decisions from the approved plan (light, or heavy part B) and `resources.md`.
+---
 
-## Each meta-iteration m
-### 1. Launch
-Checkpoint the active meta-iteration, protocol version, incumbent, remaining budget and next action in `CONTEXT.md`.
-Report m of M, the best eligible score, each direction's model and effort, the remaining allowance and when the next
-update is due.
+## Setup (once, with user)
+Read `CONTEXT.md` to restore context. Then:
 
-Give each direction its seed (the baseline or the review's choice; the incumbent per target where there are several),
-hypothesis, whether it is exploratory, references, scope and the brief of `assets/COMMON_PROMPT.md` (a file for
-detached workers, the prompt for in-session agents). It writes only in its own `meta_m/agent_s/` and the shared
-`tools/`.
+1. Use the confirmed run-time per optimization step and memory usage to estimate total compute for a full loop (account for sub-agents working in parallel, and for sub-agent thinking and writing overhead of a few seconds per step).
+2. Guide the user in choosing:
+   - **M** — number of meta-iterations
+   - **S** — number of sub-agents per meta-iteration (run in parallel)
+   - **I** — number of inner iterations per sub-agent (run sequentially)
 
-**Shared tools.** Add one when reuse appears, indexed in `tools/INDEX.md`; comparisons use the approved versions. A
-fix to a shared tool is a new version: its author labels its own use in the records, logs fault, evidence and test in
-`tools/CHANGES.md` and notifies the orchestrator (detached: `BLOCKER.md`); others keep the approved version until the
-review unless the orchestrator finds their results wrong. Agents report, never edit, faults in scoring, eligibility or
-record machinery; the orchestrator fixes them.
+---
 
-Launch with the approved capacity and mode: native parallel agents (fresh each meta-iteration where supported),
-sequential directions, or detached workers after reproducing each seed through the harness, with the job-state hook
-for scheduler jobs (`detached.md`). After an interruption, inspect the records, reconcile and harvest jobs, and resume
-through the runtime's mechanism.
+## Execution — meta loop
+For each meta-iteration `m = 1 … M`:
 
-### 2. Attempts (I per direction)
-Plan one structural modification, or an assigned bounded control, from the previous results, especially where the
-model fits worst; screen first if fits are expensive, always through the sanctioned screen; implement it in
-`attempt_i/`, then fit and score through the harness and record the outcome and rationale. An attempt is complete only
-when its required results or failures are recorded and none of its jobs is pending; a hand-off leaves recoverable
-receipts and state. Continue from the better of parent and attempt or, in an exploratory direction, from a worse but
-valid candidate within its budget; the incumbent (what is claimed) changes only under the rule. Label convergence,
-recalibration and execution gains as controls, not structural discoveries.
+### 1. Spawn sub-agents
+Launch **S sub-agents in parallel**. Each agent writes exclusively within its own `meta_m/agent_s/` directory to avoid file conflicts.
 
-Batch mode: I proposal rounds; each direction supplies the agreed number of candidates with one-line rationales.
-Validate and de-duplicate them, fit them centrally through the harness and return the leaderboard, failures and, where
-defined, the score cost of complexity. Use fresh agents each round where available.
+Provide each sub-agent with:
 
-### 3. Review
-- Quarantine invalid or incomplete attempts, keeping earlier valid records; harvest or cancel owned pending work as
-  the ending in force allows; compare validated candidates only. If a worker fitted outside the harness, record its
-  scope, the proposals it influenced and how that limits budget-matched claims.
-- Within the allowance, refit the shortlist from its optima and new starts with comparable settings (`checks.md`,
-  convergence), on the full training data if search fits used a subsample. Recombine compatible components after
-  checking their interfaces; choose seeds, keeping distinct valid families for exploration. Tie and promotion rules
-  decide what is claimed, not what is explored: seed from the best-scoring valid candidates even within the margin.
-- Independently verify consequential claims (floors, infeasibility, null directions, a report that an incumbent fails
-  a gate) and record each resolution. Reproduce and test logged tool fixes, then promote or revert them; merge
-  duplicated tools into the harness with tests and tell the next workers. Test harness changes on a copy first;
-  changed scores or gate checks need a new protocol version, comparable rescores and the gates re-applied to the
-  incumbents and finalists.
-- Record candidates, screens and fits against the allowance and a usage summary covering the orchestrator, directions
-  and helpers (heavy: `heavy.md` §3), with identifiable overhead and its coverage; where overhead exceeds the work it
-  supports, propose a simpler next round.
-- Re-orient: what the results, failures included, imply about the mechanism and which families are now less plausible;
-  whether gains are structural or come from added flexibility (`checks.md`, uncertainty; matched parent refits and
-  complexity controls); remaining systematic residuals; whether the variables or representation should change;
-  incremental versus fundamental changes; wasted fits; the most informative next work.
-- Re-plan (`resources.md` §5) and apply the stop rule. Use a fresh reviewer when the data, evaluator or protocol
-  changed, a result is disputed or the stakes are high, if one is available; otherwise disclose that. Write
-  `meta_m/review.md` (results, lessons, decisions) and update `CONTEXT.md` (completed meta-iteration, incumbent,
-  budget, pending receipts, next action) before another launch.
+- If `m = 1`, the baseline model file; if `m > 1`, the seed chosen at the review (usually the best model overall, not only the agent's own lineage; another valid model where a distinct family is worth pursuing) + its evaluation results;
+- The current diagnosis of the seed: where it fits worst and, where known, which inputs predict that error;
+- A distinct hypothesis or search direction (ensure agents don't duplicate effort); consider leaving one agent free to choose its own direction from the diagnosis;
+- Access to the earlier meta-iterations' results of all agents, with permission to import their components;
+- Any relevant material from the skill's `references/` folder, and the **same** evaluation protocol/script — train on `train.X`, evaluate on both `train.X` and `validation.X` (or what applies, e.g. cross-validation), log all metrics — so results are comparable across agents;
+- The instruction to **run each fit and evaluation to completion and write its results before returning** — do not background a long job and end the turn, which leaves work unharvested and processes orphaned. (Where fits outlive a session, use `extras/long_runs.md` instead.)
 
-### 4. Report and continue
-Report the eligible incumbent and its attempt, diagnostic failures, what changed, and budget spent and remaining
-(heavy: usage against the estimate).
+### 2. Sub-agent inner loop (I iterations each)
+Each sub-agent, for `i = 1 … I`:
 
-Light: the settings stay as approved; continue until the stop rule, M or the allocation's end.
+1. Plan a *structural* modification to the model — at the level of equations or code functions (e.g. new terms, different functional form, changed layers), based on the previous attempt's evaluation results, in particular where it fits worst (residual structure, worst region/subgroup);
+2. Implement the modified model in `meta_m/agent_s/attempt_i/model.X`, making sure that it is commented in a clear and complete way, to document your planned choices;
+3. Train/calibrate on `train.X` using the optimization routine, and record the fit's stop reason: a fit stopped by its iteration cap is not yet a negative result;
+4. Evaluate with the shared protocol; store results in `meta_m/agent_s/attempt_i/evaluation.md`;
+5. Proceed to next iteration.
 
-Heavy: end with a reasoned recommendation, another meta-iteration or ending the search (consolidation, then Phase 4 on
-the user's confirmation), grounded in the review (remaining headroom and residuals, informative hypotheses, the stop
-rule, expected gain against cost) and naming the alternative. If continuing, the next plan opens with the next
-meta-iteration's key settings (S, I, each direction's task, model and effort and why they suit it, usage estimate),
-chosen afresh from the review and asked of the user before launching (`SKILL.md`), unless set in advance for an
-unattended period.
+### 3. Meta-iteration review (no user involvement)
+Once all S agents complete their I iterations:
 
-Stopping and cancelling follow `SKILL.md`.
+- Discard any agent that returned without complete written results (crashed, wrote NaNs, or left a job unfinished) as a dead lineage — do not compare it — and clean up any orphaned processes it left behind;
+- Review each surviving agent's `evaluation.md` to shortlist the best-performing models across all attempts and agents;
+- Re-evaluate the shortlist yourself through the common evaluation protocol before declaring a winner: sub-agent point estimates from differing fit settings are not directly comparable, and small metric gaps may be within run-to-run noise (see `TIPS.md` for making this quantitative). Refit each shortlisted model from its optimum and from fresh starts, flag fits that have not converged, and treat gaps smaller than the score's variation as ties;
+- Identify which structural changes improved performance and which didn't;
+- Where components are compatible, recombine: put components from different agents into one model (or, where the model allows, combine two models before scoring) and evaluate the combinations, since gains found in different directions often add;
+- Before each stop-or-continue decision with the user, and where a flexible fit of the residuals is feasible, check the headroom: fit a flexible model of the inputs, out of sample, to the best model's residuals. The selection-score gain it achieves estimates what further structure could still recover, and where. Small headroom argues for stopping; large headroom says where to aim next;
+- Formulate hypotheses for the next meta-iteration; ensure next-iteration agent prompts cover non-overlapping search directions.
 
-## Ending the search
-After a planned end, or a stop once the user authorises consolidation, spend the consolidation allocation on refits
-and recombination (on the full training data if search fits used a subsample) and on diagnosing residuals against the
-target's own uncertainty, to set priorities, not to change the target. Respect the latest stop and the protected
-final-check allocation.
+### 4. Context dump (each meta-iteration)
+Update `CONTEXT.md`:
 
-Recommend the finalists and the primary candidate under the rule, with gate values and trade-offs, or the options if
-none is eligible (continue, change the requirement, or no eligible result). Changes to gates or the rule need approval,
-a new version and rescores; the original result is still reported. Report the score progression (plot), structural
-gains, usage, time and compute, and the cost of another meta-iteration, with a reasoned recommendation to finalise or to
-continue (with which directions and agents). If the last meta-iteration still improved the best eligible score by more
-than the tie tolerance, or a flexible reference shows large headroom, the search has not converged: say so, and weigh
-another meta-iteration's expected gain against its cost. Record "awaiting completion decision": go to Phase 4 only on
-explicit confirmation that the search is complete, and return to Setup (numbering on, the primary as incumbent) only on
-an explicit request to continue. Stop owned processes once their work has ended, reconcile queued jobs and record
-unresolved work. Update `CONTEXT.md`: finalists and primary (or none), files, budget and why the search ended.
+- Meta-iteration index and best validation metric achieved;
+- Summary of structural changes that worked / didn't work;
+- Hypotheses and search directions for the next meta-iteration (if an agent is stuck, prompt it to explore a different direction).
+
+---
+
+## Review with user (after M meta-iterations)
+Present:
+
+- Plots of training and validation performance of the best model found at each meta-iteration;
+- Summary of structural changes that drove improvements;
+- The latest headroom estimate, and what another meta-iteration would cost.
+
+Ask the user:
+
+- **Continue iterating?** → return to Setup above, choosing new M/S/I; increment meta-iteration index to `M+1` to avoid overwriting previous logs. Ensure `CONTEXT.md` captures the state needed to plan the next batch; if the last batch returned bulky output into the conversation, **suggest compacting** before starting;
+- **Satisfied with validation performance?** → proceed to Phase 4 — Finalize.
+
+---
+
+## Context dump (before handing off to Finalize)
+Update `CONTEXT.md` with:
+
+- Path to the best model file and its validation metrics;
+- Final search summary: what was tried, what worked, rationale for stopping.
+
+Finally, **verify `CONTEXT.md` is self-sufficient** — it must point to the best model file and carry the full search summary, so Phase 4 can run from it alone. If the search left bulky output in the conversation, **suggest the user compact it** before proceeding to Phase 4 — Finalize.

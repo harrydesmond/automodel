@@ -1,108 +1,71 @@
 ---
 name: setup
-entry: No `CONTEXT.md` in the project root, or its status says Phase 1.
-exit: "RUN_PLAN.md approved (light: whole plan; heavy: part A); CONTEXT.md created."
-description: First phase. Agree the goal, data, decision rule, external evidence, budget and execution path; record them in RUN_PLAN.md and get approval.
+entry: No `CONTEXT.md` artifact in project root folder
+exit: Set up completed and documented in CONTEXT.md.
+description: First phase. Confirm goal and terminology, prepare data splits, define loss/metrics, and set up parameter optimization.
 ---
 
 # Phase 1 — Setup
-Ask the open questions together and follow up on any left unanswered (`SKILL.md`).
 
-## 0. Feasibility and size
-Inspect the runtime, libraries, tools and delegation (`resources.md` §§1–2) and read the runtime's adapter up to its
-"Detached workers" section. Choose the reserved data before any scoring. Time a cheap evaluation or estimate its cost,
-then classify the search. Heavy: read `heavy.md`; agree the usage, wall-time and compute limits, which of them are
-hard, and how each is enforced. Detached: read `detached.md` and the rest of the adapter; with the supplied launcher,
-run `<skill>/scripts/tests/run_tests.sh` on the intended host (on a cluster, in a short job on that kind of node);
-agree permissions and any unattended period. If unsupported, use a simpler path.
+---
 
-## 1. Goal and claims
-Agree the terminology, what the model is for (input range, extrapolation, derivatives, runtime or interpretability),
-required properties and the scope of the final claims; read the project's `references/`. If the search is to recover a
-known form, ask whether the agents' prior knowledge defeats blinding and whether to add a blinded arm (fresh workers
-given only a brief and inputs, with names and domain context removed). Workers also receive the instruction files
-their runtime loads (in-session agents always, whatever their brief; adapter), so a blinded arm needs workers that
-load no file naming the target, and checking the first worker's recorded context before scoring its proposals. Where
-recovery is the question, recommend withholding requirements that single out the target from its competitors and
-checking them after selection; in a comparison with a published search, give workers the information that search
-had, or label the difference.
+## Steps
 
-## 2. Existing code and data
-Identify reusable code, data identity, variables, units, cleaning, groups and independent datasets (kept for
-replication); choose informative, affordable references (`checks.md`). If a target, reference or result the user names
-cannot be found or reproduced, say so and agree a substitute before approval. Apply a restriction to content, not to
-whole files: inspect what a restricted source holds and keep its permitted parts.
+### 0. Feasibility
+- Confirm that subagents can be spawned and read, write, and execute files in the project directory (and subdirectories)
+- Confirm with the user their intended language/runtime and that required libraries are available
 
-## 3. Objective
-- Agree the training objective and reported metrics, runtime and memory included. Classify each requirement as a hard
-  search gate, a deferred acceptance check, a score term or a diagnostic, with its statistic, population and phase.
-  Downstream claims need the actual downstream analysis and its assumptions; otherwise label them diagnostic. Where a
-  proxy stands in for a downstream objective, compare both on informative development cases. Agree which trade-offs
-  decide selection and which downstream claims need separate evidence.
-- Gate feasibility: on development evidence, test each gate on known passes and failures and on the references, and
-  find a credible candidate in the allowed family that passes all gates together (expensive fits can wait for Phase
-  2's pilot). An unconstrained optimum failing a gate shows a trade-off, not a defect. Specify how each gate is
-  enforced: constrained fitting, or a penalty with remaining failures rejected. Escalate implementation errors or the
-  lack of a jointly feasible candidate. Check gates beyond the points used to set them, and against passes that only
-  degenerate fits achieve (constants at a bound or running away).
-- For a claimed observable feature, check its signature in the development observations at the planned resolution; if
-  the evidence contradicts it or lacks power, agree what an exploratory search could still establish.
-- Predictive selection with an unpenalised score uses a validation set or grouped, stratified or time-ordered
-  cross-validation. A descriptive in-sample comparison needs explicit complexity limits and makes no independent
-  predictive claim. An agreed information criterion may use all development data, but its penalty does not remove
-  adaptive-selection optimism. Set a hybrid's penalty against the noise of its held-out score. For claims forward in
-  time, one validation block cannot reveal a change of regime: select on several rolling-origin blocks, or at least
-  check the finalists on them.
-- Read back the rule: "Among candidates passing [hard search gates, over their domain], rank by [score and direction],
-  with [tie grouping and promotion margin]; [other checks] are reported only." Show how a known reference ranks or is
-  excluded (computed if cheap) and which references the gates exclude; list deferred acceptance checks separately.
-  Apply the rule to plausible challengers around the incumbent: show what would win, including when thresholds pass
-  and when the tie and promotion rules differ, and agree which rule selects the primary. Order ties by score before
-  any arbitrary key (an identifier or expression order, not a stated preference such as simplicity); measure
-  decision-relevant runtime on the intended host. A later change to the rule needs approval, a new protocol version
-  and comparable rescores.
-- Noise-dependent constants (tie tolerance, promotion margin; `checks.md`, score noise): approve the method and
-  calibration comparisons before fitting them, measure on development data in Phase 2, and freeze the values in
-  `RUN_PLAN.md` before scoring discovery proposals. This completes the approved rule rather than changing it. Base
-  them on how the score varies with the data, not only between optimizer restarts: a numerical tolerance alone makes
-  every score difference decisive, so propose one only with that consequence stated. Where the score charges fitted
-  parameters but not structure, check whether finalists sit at the structural cap; if they do, the cap is choosing,
-  so report it and let near-ties go to the simpler candidate.
+### 1. Goal
+Confirm with the user:
+- Check for any useful info in the skill's `references` folder
+- Context, intended goal, and scope of the model
+- Domain lingo to use throughout (e.g. *loss function* vs. *cost function* / *features* vs. *covariates* / *training* vs. *calibration*)
+- Whether the model needs to meet certain properties (e.g. differentiability, positivity, boundedness, some equivariance, adhere to some physical constraints, etc.)
 
-## 4. Splits and external evidence
-Define splits or folds; prevent leakage between entities, in time and through duplicates; fit preprocessing within
-each training split. Agree a reserved test set, independent replication or an out-of-range constraint check
-(admissibility, not predictive accuracy); only if none is affordable and the user agrees is the result "exploratory,
-no independent check". Match the reserved evidence to the claim (interpolation, extrapolation, new objects), check on
-development data that its precision and coverage suit the decision, and fix the design before opening it. Record what
-the criterion does not account for, including the adaptive search.
+### 2. Existing code
+If code already exists, review it with the user and decide whether to reuse or rewrite. Use these skip signals: if train/val/test split files exist, skip to Metrics; if an optimization routine exists, skip to the context dump.
 
-Store reserved data and every result on them (references' included) outside every tree that workers or harness
-commands read; the evaluator refuses them. Record prior exposure and pools shared with sibling runs; if reserved
-outcomes informed fitting or protocol choices, identify the affected claims and agree how to account for that use,
-obtain fresh evidence or label them exploratory. Specify permitted final refits and access to fresh evidence for later
-claims. References' development results stay visible unless the plan blinds them, saying why.
+### 3. Data
+Identify and confirm:
+- Where the data lives and which files/tables are relevant
+- Intended input and output variables
+- Whether data is present, sufficient, and clean; flag any cleaning needs
 
-## 5. Optimization routine
-Agree an existing or library-based training or calibration routine with seeds, restarts and a stop criterion or fixed
-schedule.
+### 4. Metrics
+Define and confirm with the user:
+- Objective/loss function for training/calibration
+- Evaluation metrics to report per attempt and at the final check
+- *Always include run-time and memory usage as metrics* — these gate the feasibility of the iterative loop
+- If applicable (e.g. searching for equations, not neural architectures), include parsimony pressure — either within the loss in consultation with the user, or at least reported per attempt (e.g. AIC/BIC/MDL) — so the search does not silently drift toward ever more complex models
 
-## 6. Budget and checks
-Divide the budget across setup, search, consolidation and protected final checks (reference refits included). Count
-distinct structures, screens and fits separately; fits include closed-form ones, nested starts and folds. Choose the
-capped unit, bound the work per admission and derive attainable breadth from the tightest limit; heavy runs also set
-screen and fit allowances per attempt. Classify and enforce each limit (`resources.md` §4). Wall time includes outages
-and excludes agreed review pauses. Ask for the usage budget (`SKILL.md`).
+**Selection score.** Agree explicitly which score ranks candidates in Phase 3, since it determines whether a validation split is needed:
+- **Not complexity-penalised** (RMSE, log-loss, misfit, …): must be measured out-of-sample, so a validation set or (stratified) *k*-fold cross-validation is required.
+- **Complexity-penalised** (an information criterion such as AIC/BIC/MDL): measured in-sample, so no validation split is needed. Do not default to one anyway — ask the user whether they still want a held-out split, and recommend against it where the criterion is well-posed (a proper likelihood, enough data for its asymptotics), since withholding data buys nothing here.
+- **User unsure**: lay out both options and what each implies for validation, and ask them to decide before continuing.
 
-Apply the required items of `checks.md`; choose conditional ones by cost and stakes; record those adopted and any
-omission that limits a claim.
+See `TIPS.md` in the skill root for optional practices best decided here: attaching uncertainty to metrics, controlling optimizer noise, and recording trivial baselines for context.
 
-## 7. Plan and approval
-Fill the plan template as `RUN_PLAN.md` (heavy: part A now, with a provisional search configuration; part B after
-calibration) and `CONTEXT.md` from its template; a fresh agent must be able to resume from these two files. Write both
-before asking for approval. The approval message opens with the key settings and your recommendation (`SKILL.md`),
-then shows the rule on the reference and the open choices most likely to change the outcome (claim, score, reserved
-evidence, comparator, gate exclusions, inputs a restriction excludes beyond those the user named), each with your
-recommendation and the alternative, then links the plan. Cheap checks the plan needs (timing, fixture tests, one
-short verification job) may run before approval; defer costly feasibility or comparison work to approved setup.
-Superseded decisions move to the plan's approvals list or its linked archive.
+### 5. Splits and final check
+Following the selection score agreed above, create the data files (e.g. `.csv`, `.mat`, `.rdata`) in a consistent location:
+- `train.X` always; `validation.X` only if the selection score requires held-out data (for *k*-fold cross-validation, define the folds instead). If the score needs neither, fitting uses the full dataset.
+- Agree an **external check that the search never touches**, for Phase 4. A held-out `test.X` is the standard form; where a holdout is unaffordable or meaningless (very small N, a single trajectory), replication on an independent dataset or constraints the form must satisfy outside the fitted range can serve instead. Something is needed even when the selection score penalises complexity: the criterion prices the complexity of the model it scores, not of the search that found it, so the winner over M×S×I candidates is optimistically biased.
+- **Leakage.** Guard against it when splitting: group/entity leakage (e.g. repeat measurements from one patient landing in different splits), time-series autocorrelation across split boundaries, and duplicate rows.
+- Record the selection score, the split strategy, and the external check in `CONTEXT.md`, since later phases score every candidate against them.
+
+### 6. Optimization routine
+Implement a parameter optimization routine, or confirm an existing one, e.g. gradient descent or a black-box method (PSO, Nelder-Mead). Prefer libraries over from-scratch implementations.
+
+---
+
+## Context dump (end of phase)
+
+Create `CONTEXT.md` in the project root using `assets/CONTEXT.md` as a starting point. Fill in the Phase 1 sections:
+- Goal and scope
+- Language/runtime and key libraries
+- Data location, variable names, selection score and resulting split strategy
+- Chosen loss/cost/objective function and evaluation metrics
+- Brief description of the optimization routine
+
+Then **verify `CONTEXT.md` is self-sufficient**: a fresh agent with no conversation history should be able to resume from it alone. This is the real requirement — the durable state lives in `CONTEXT.md`, not in the conversation.
+
+If this phase left large data or tool-output dumps in the conversation, **suggest the user compact it** (`/compact`, `/compress`, or whatever their harness provides — the agent cannot do this itself) before proceeding to Phase 2 — Baseline Model.
