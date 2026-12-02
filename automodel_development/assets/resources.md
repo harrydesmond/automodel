@@ -7,9 +7,10 @@ checks (`checks.md`), not heavier execution, and a scheduler for evaluations doe
 sessions. Heavy runs add `heavy.md`. Revisit the choice after the pilot.
 
 Size the search to converge, not to the smallest affordable run: prefer a stop rule (end after a meta-iteration that
-fails to improve the best eligible score by more than the tie tolerance) with M as a cap, and enough candidates per
-meta-iteration for the headroom (`checks.md`); justify the size by expected gain against cost. Recommend the working
-mode with it: batch proposals cost little per candidate but neither diagnose nor screen between proposals.
+fails to improve the best eligible score by more than the tie tolerance and leaves no promising family unexplored)
+with M as a cap, and enough candidates per meta-iteration for the headroom (`checks.md`); justify the size by expected
+gain against cost. Recommend the working mode with it: batch proposals cost little per candidate but neither diagnose
+nor screen between proposals.
 
 ## 2. Execution
 Use the simplest execution the runtime supports. Record in `CONTEXT.md` the evaluator and where results persist;

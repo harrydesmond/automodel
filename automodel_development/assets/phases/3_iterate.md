@@ -41,8 +41,8 @@ model fits worst; screen first if fits are expensive, always through the sanctio
 `attempt_i/`, then fit and score through the harness and record the outcome and rationale. An attempt is complete only
 when its required results or failures are recorded and none of its jobs is pending; a hand-off leaves recoverable
 receipts and state. Continue from the better of parent and attempt or, in an exploratory direction, from a worse but
-valid candidate within its budget; the incumbent changes only under the rule. Label convergence, recalibration and
-execution gains as controls, not structural discoveries.
+valid candidate within its budget; the incumbent (what is claimed) changes only under the rule. Label convergence,
+recalibration and execution gains as controls, not structural discoveries.
 
 Batch mode: I proposal rounds; each direction supplies the agreed number of candidates with one-line rationales.
 Validate and de-duplicate them, fit them centrally through the harness and return the leaderboard, failures and, where
@@ -54,7 +54,8 @@ defined, the score cost of complexity. Use fresh agents each round where availab
   scope, the proposals it influenced and how that limits budget-matched claims.
 - Within the allowance, refit the shortlist from its optima and new starts with comparable settings (`checks.md`,
   convergence), on the full training data if search fits used a subsample. Recombine compatible components after
-  checking their interfaces; choose seeds, keeping distinct valid families for exploration.
+  checking their interfaces; choose seeds, keeping distinct valid families for exploration. Tie and promotion rules
+  decide what is claimed, not what is explored: seed from the best-scoring valid candidates even within the margin.
 - Independently verify consequential claims (floors, infeasibility, null directions, a report that an incumbent fails
   a gate) and record each resolution. Reproduce and test logged tool fixes, then promote or revert them; merge
   duplicated tools into the harness with tests and tell the next workers. Test harness changes on a copy first;
