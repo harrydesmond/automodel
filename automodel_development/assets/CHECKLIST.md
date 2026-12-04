@@ -18,6 +18,7 @@ Progress tracker — copy to project root and update as you complete each step. 
 - [ ] Headroom checked where feasible; progress reviewed with user; `CONTEXT.md` updated with best model pointer; suggest compacting if this phase left bulky output
 
 ## Phase 4 — Finalize
-- [ ] Final model(s), baseline and acceptance rule recorded before the check
+- [ ] Final model(s), baseline and acceptance rule (margin above the check's noise) recorded before the check
 - [ ] Best model and baseline evaluated in the external check agreed in Phase 1
+- [ ] Accepted structure refitted on all data for delivery (unless the user wants the checked parameters)
 - [ ] Final decision, test metrics, and limitations recorded in `CONTEXT.md`

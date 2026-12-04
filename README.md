@@ -24,8 +24,9 @@ as its own skill (`automodel-development`) next to or instead of `automodel`. Se
 original `automodel/`. The development version keeps the original's light, agent-led search and adds:
 
 - **Guards on claims.** An inherited model is refitted before serving as the baseline; shortlisted fits are refitted
-  from fresh starts and unconverged ones flagged; the final model(s), baseline and acceptance rule are recorded
-  before the final check, which scores model and baseline together.
+  from fresh starts and unconverged ones flagged, and the simplest of tied models is kept; the final model(s),
+  baseline and acceptance rule (with a margin above the check's noise) are recorded before the final check, which
+  scores model and baseline together; the accepted structure is refitted on all the data for delivery.
 - **A stronger search loop.** Agents start from the best model overall with its diagnosis, may import each other's
   components, and record why each fit stopped; reviews recombine compatible components and, before each
   stop-or-continue decision, estimate the remaining headroom.
