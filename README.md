@@ -25,7 +25,7 @@ original `automodel/`. The development version keeps the original's light, agent
 
 - **Guards on claims.** An inherited model is refitted before serving as the baseline; shortlisted fits are refitted
   from fresh starts and unconverged ones flagged, and the simplest of tied models is kept; the final model(s),
-  baseline and the rules for delivery (the search's gain, not contradicted by the check) and for claims (confirmed
+  baseline and the rules for delivery (the search's gain, supported by the check) and for claims (confirmed
   only beyond the check's noise) are recorded before the final check, which scores model and baseline together; the
   delivered structure is refitted on all the data.
 - **A stronger search loop.** Agents start from the best model overall with its diagnosis, may import each other's

@@ -16,7 +16,7 @@ Read `CONTEXT.md` to identify the best model path and its validation performance
 
 ### 2. Final evaluation
 Before opening the check, record in `CONTEXT.md` the final model(s), the baseline they are compared with, and two rules, one for each decision the check informs:
-- **Delivery.** Deliver the new structure if the search found it better than the baseline beyond the variation of its scores (Phase 3) and the check does not contradict this, i.e. the model also beats the baseline on the check. Otherwise the simpler model stands. A small check cannot confirm a moderate gain, and should not veto one the search has already established.
+- **Delivery.** Deliver the new structure if the search found it better than the baseline beyond the variation of its scores (Phase 3) and the check supports it: the model beats the baseline on the check by at least about one standard error of their paired difference. Otherwise the simpler model stands. This asks for support, not confirmation: a small check cannot confirm a moderate gain, but a bare positive difference is something noise alone often produces.
 - **Claim.** Report the gain measured on the check together with its uncertainty (for instance, of the paired difference between model and baseline on the check data). Call the gain confirmed only if it exceeds that uncertainty by the recorded margin; otherwise report it as an estimate the check could not confirm.
 
 If the final model is refitted on train + validation, refit the baseline the same way.
