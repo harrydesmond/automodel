@@ -23,18 +23,16 @@ as its own skill (`automodel-development`) next to or instead of `automodel`. Se
 [`TESTING_development.md`](TESTING_development.md) for installation and feedback. The sections below describe the
 original `automodel/`. The development version keeps the original's light, agent-led search and adds:
 
-- **Guards on claims.** An inherited model is refitted before serving as the baseline; shortlisted fits are refitted
-  from fresh starts and unconverged ones flagged, and the simplest of tied models is kept; the final model(s),
-  baseline and the rules for delivery (the search's gain, supported by the check) and for claims (confirmed
-  only beyond the check's noise) are recorded before the final check, which scores model and baseline together; the
-  delivered structure is refitted on all the data.
-- **A stronger search loop.** Agents start from the best model overall with its diagnosis, may import each other's
-  components, and record why each fit stopped; reviews recombine compatible components and, before each
-  stop-or-continue decision, estimate the remaining headroom.
-- **Rules in code, freedom in the brief.** Irreversible rules (reserved data, hard caps) are enforced by the
-  evaluation code; agents' briefs stay short.
-- **Optional extras.** `extras/` holds machinery read only when needed: detached workers and cluster runs
-  (`extras/scripts/launch_workers.sh`), planning and budgets, and a menu of further checks.
+- **Guards on claims.** An inherited model is refitted before serving as the baseline; a sub-agent refits shortlisted
+  models from fresh starts and flags unconverged fits, and the simplest of tied models is kept. The final test scores
+  the model and the refitted baseline once, and the new structure is delivered only if its gain reaches a value
+  recorded beforehand (default: one standard error).
+- **A stronger search loop.** Later rounds balance exploration and exploitation; agents may import and recombine each
+  other's components, and record where the model fits worst and anything that did not run as intended.
+- **Rules in code.** Rules agents must not break are enforced by the evaluation code; their briefs stay short.
+- **Optional extras.** `assets/extras/` holds material read only if the user says at setup that it applies: tips,
+  further checks, planning and budgets, and detached workers and cluster runs
+  (`assets/extras/scripts/launch_workers.sh`).
 
 ## 🚀 Quick start
 

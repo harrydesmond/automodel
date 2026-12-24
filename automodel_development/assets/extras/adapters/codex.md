@@ -10,4 +10,4 @@ Re-check flags and limits with `--help` and the exposed tools when planning, and
 - **Command:** `codex exec -m <model> -c 'model_reasoning_effort="<effort>"' -C <project> -o <reply> "<prompt>" < /dev/null`. With `-s workspace-write` (the launcher's default) the network is off and background processes die with their command: fine for evaluations run in the foreground; scheduler submission needs the wider permissions the user approves (`AM_CODEX_FLAGS`).
 - **Residual context:** a session loads `$CODEX_HOME/AGENTS.md`, every `AGENTS.md` from the git root down, the user's `config.toml` and the skills in `$CODEX_HOME`. The launcher turns off the user config, memories and project instruction files; a separate `CODEX_HOME` also drops the personal file and skills.
 - **Login on another machine:** the user runs `codex login --device-auth` with `CODEX_HOME` set to the worker home, in a terminal.
-- **Usage:** `python3 <skill>/extras/scripts/usage_report.py codex --cwd <project> --since <start> [--home <worker CODEX_HOME>]`.
+- **Usage:** `python3 <skill>/assets/extras/scripts/usage_report.py codex --cwd <project> --since <start> [--home <worker CODEX_HOME>]`.

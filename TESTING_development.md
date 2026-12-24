@@ -3,8 +3,8 @@
 `automodel_development/` is the development version of the automodel skill. It keeps the original's light,
 agent-led search loop and adds guards where conclusions are drawn (a refitted baseline, refits of shortlisted models,
 an acceptance rule recorded before the final check, model and baseline scored together), a few search improvements
-(seeding from the best model overall, cross-agent imports, recombination, a headroom check before stopping), and
-optional machinery in `extras/` that the orchestrator reads only when a search needs it (long and unattended runs,
+(seeds that balance exploration and exploitation, cross-agent imports, recombination), and
+optional machinery in `assets/extras/` that the orchestrator reads only when a search needs it (long and unattended runs,
 planning and budgets, further checks).
 
 ## Install
@@ -14,11 +14,11 @@ Copy or link the folder as its own skill (both versions can coexist; remove `aut
 Start a session in your project and say e.g. "use automodel-development to find a better model for …".
 
 ## Notes
-- Long searches can launch unattended worker sessions (`extras/scripts/launch_workers.sh`) with permissions you
-  approve (`AM_CLAUDE_FLAGS` / `AM_CODEX_FLAGS`); see `extras/long_runs.md`. Short searches run inside your session.
-- `bash extras/scripts/tests/run_tests.sh` checks the launcher, status and usage scripts with fake CLIs (no model
+- Long searches can launch unattended worker sessions (`assets/extras/scripts/launch_workers.sh`) with permissions you
+  approve (`AM_CLAUDE_FLAGS` / `AM_CODEX_FLAGS`); see `assets/extras/long_runs.md`. Short searches run inside your session.
+- `bash assets/extras/scripts/tests/run_tests.sh` checks the launcher, status and usage scripts with fake CLIs (no model
   calls).
-- `extras/scripts/usage_report.py claude|codex --cwd <project> --since <time>` summarises token usage from session
+- `assets/extras/scripts/usage_report.py claude|codex --cwd <project> --since <time>` summarises token usage from session
   logs.
 
 ## What to send back
