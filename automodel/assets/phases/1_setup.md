@@ -21,6 +21,11 @@ Confirm with the user:
 - Context, intended goal, and scope of the model
 - Domain lingo to use throughout (e.g. *loss function* vs. *cost function* / *features* vs. *covariates* / *training* vs. *calibration*)
 - Whether the model needs to meet certain properties (e.g. differentiability, positivity, boundedness, some equivariance, adhere to some physical constraints, etc.)
+- Which extras apply; read only those, in `assets/extras/`, and record them in `CONTEXT.md`:
+  - runs that outlive a session, go unattended or use a cluster: `long_runs.md`, and in `adapters/` only the file for the CLI in use (plus `cluster.md` on a cluster);
+  - a usage or compute budget, or a large search to size: `planning.md`;
+  - a wrong result would be costly: `checks.md`;
+  - noisy metrics, unreliable fits, or simple reference baselines wanted: `tips.md`.
 
 ### 2. Existing code
 If code already exists, review it with the user and decide whether to reuse or rewrite. Use these skip signals: if train/val/test split files exist, skip to Metrics; if an optimization routine exists, skip to the context dump.
@@ -42,8 +47,6 @@ Define and confirm with the user:
 - **Not complexity-penalised** (RMSE, log-loss, misfit, …): must be measured out-of-sample, so a validation set or (stratified) *k*-fold cross-validation is required.
 - **Complexity-penalised** (an information criterion such as AIC/BIC/MDL): measured in-sample, so no validation split is needed. Do not default to one anyway — ask the user whether they still want a held-out split, and recommend against it where the criterion is well-posed (a proper likelihood, enough data for its asymptotics), since withholding data buys nothing here.
 - **User unsure**: lay out both options and what each implies for validation, and ask them to decide before continuing.
-
-See `TIPS.md` in the skill root for optional practices best decided here: attaching uncertainty to metrics, controlling optimizer noise, and recording trivial baselines for context.
 
 ### 5. Splits and final check
 Following the selection score agreed above, create the data files (e.g. `.csv`, `.mat`, `.rdata`) in a consistent location:

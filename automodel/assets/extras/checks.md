@@ -1,21 +1,23 @@
 # Checks menu
 
-Read when a wrong result would cost more than extra rigour. Choose each check by the cost of a wrong result against the cost of the check, record what you adopted in `CONTEXT.md`, and record an omission only where it limits a claim. Provenance machinery scales with the stakes and the cost of rerunning; it never substitutes for search breadth. Uncertainty on metrics, optimizer noise and trivial baselines are covered in `TIPS.md`; this menu adds to them.
+Read when a wrong result would cost more than extra rigour. Choose each check by the cost of a wrong result against the cost of the check, record what you adopted in `CONTEXT.md`, and record an omission only where it limits a claim. Provenance machinery scales with the stakes and the cost of rerunning; it never substitutes for search breadth. Uncertainty on metrics, optimizer noise and trivial baselines are covered in `tips.md`; this menu adds to them.
 
 ## Setup
 - **Decision rule read back** on a known reference before the search; a later change of the rule is a new protocol version, with earlier candidates rescored.
 - **Data provenance:** what each inherited parameter or preprocessing statistic was fitted on; anything fitted on validation or test data makes those scores partly in-sample.
 - **Shared versus group-specific parameters** for grouped data: what is shared, what is refitted per group, what the final check freezes.
-- **Score noise:** measure it as in `TIPS.md` (for time series, over a rolling origin), and set tie tolerances against it before the search.
+- **Score noise:** measure it as in `tips.md` (for time series, over a rolling origin), and set tie tolerances against it before the search.
 - **Generated targets:** check inputs, units and conventions on reference cases; distinguish numerical error, disagreement between reference models, observation noise and residuals of fixed components. Do not search where the target is less certain than the residual being chased.
+- **Deployment path:** if the model will be used through a different path from the one it is fitted on (other inputs, preprocessing, numerical approximations or an upstream model), fit and evaluate through that path, or show once that the two give the same score.
 - **Independent review of the setup** before expensive data generation or a large search.
 
 ## Baseline
 - **Evaluator tests:** known passes and failures, finite values, named populations and denominators; one implementation of the score and of each requirement, used for references and candidates alike.
+- **Building blocks:** run every operator, primitive and input in scope once through the pipeline before the search.
 - **Where the baseline fails:** residuals by region, group, limit or regime, and the error share of fixed components. Test fixed components on their own, since learned parts can compensate for their errors.
 - **Loss shares:** which rows dominate the objective, and whether a subsample objective transfers to the full data.
 - **Constraints analytically** (singular arguments, bounds) where sampling can miss them; a constant penalty for infeasible candidates creates plateaus where optimizers stop and report success.
-- **References:** besides the trivial baselines of `TIPS.md`, a strong alternative from another model family, on the same domain and target, reproduced at its declared settings.
+- **References:** besides the trivial baselines of `tips.md`, a strong alternative from another model family, on the same domain and target, reproduced at its declared settings.
 
 ## Iterate
 - **Screens** (fewer starts, a data subset, one component) go through the shared evaluation; refit a small declared sample of rejected candidates to check for false eliminations.

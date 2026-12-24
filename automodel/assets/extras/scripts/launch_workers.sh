@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Detached automodel workers for one meta-iteration (extras/long_runs.md).
+# Detached automodel workers for one meta-iteration (assets/extras/long_runs.md).
 # Per agent: one fresh non-interactive session per attempt (memory = notes.md, sharing = exchange.md), then a summary
 # session, then the optional hook <meta_dir>/after_agent.sh <agent_dir>. Re-running continues from validated state.
 # Summary completion needs the launcher-owned .summary.done receipt; attempt sessions invalidate it.
 #
-#   setsid nohup <skill>/extras/scripts/launch_workers.sh meta_3 >> meta_3/launch.log 2>&1 < /dev/null &
-#   <skill>/extras/scripts/launch_workers.sh meta_3 2 5          # only agents 2 and 5 (when no launcher runs on meta_3)
+#   setsid nohup <skill>/assets/extras/scripts/launch_workers.sh meta_3 >> meta_3/launch.log 2>&1 < /dev/null &
+#   <skill>/assets/extras/scripts/launch_workers.sh meta_3 2 5          # only agents 2 and 5 (when no launcher runs on meta_3)
 #   touch meta_3/STOP                                     # no new session or hook starts; running ones finish
-#   <skill>/extras/scripts/launch_workers.sh --reclaim meta_3    # after a crash: release the lock once no worker survives
+#   <skill>/assets/extras/scripts/launch_workers.sh --reclaim meta_3    # after a crash: release the lock once no worker survives
 # Run from the project root. Required in <meta_dir>:
 #   agents.conf      one line per agent: <s> <cli: codex|claude> <model> [effort or -] [attempts]   (# comments allowed)
 #   COMMON_PROMPT.md, agent_<s>/DIRECTION.md

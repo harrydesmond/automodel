@@ -21,9 +21,9 @@ This skill is organized into four sequential phases, each with a detailed recipe
 
 Each phase updates `CONTEXT.md`. Use the resulting artifacts as re-entry signals when resuming.
 
-## Rules in code, freedom in the brief
+## Rules in code
 
-Whatever agents must not violate (data they may not see, split or fold hygiene, budgets, hard constraints on the model) belongs in the evaluation code, which refuses or flags a breach. An agent's brief then needs only what it acts on: the goal, the selection score, how to evaluate, its limits and where to write. Keep briefs short and leave the method to the agents. Enforce the irreversible rules from the start (access to held-out or reserved data, hard budget caps); a few assertions in the shared evaluation script usually suffice. Add other enforcement only after a breach or where one would be costly.
+Whatever agents must not violate (held-out data, split hygiene, budgets, hard constraints on the model) belongs in the evaluation code, which refuses or flags a breach. Keep their briefs short: goal, selection score, how to evaluate, limits, where to write.
 
 ## How to start
 
@@ -45,16 +45,6 @@ Whatever agents must not violate (data they may not see, split or fold hygiene, 
 
 The user may place relevant papers, code snippets, or other resources in the `references` folder — check them only when prompted to do so within a particular phase, and refer back / review with the user as needed.
 
-## Optional tips
+## Extras
 
-`TIPS.md` collects optional, use-case-dependent practices (metric uncertainty, optimizer-noise controls, structured result logging, trivial baselines) kept out of the core recipes because their relevance varies by domain. Consult it — or fold relevant items into your fork — as needed.
-
-## Extras (load only when needed)
-
-`extras/` holds machinery for searches that outgrow the core recipes. Do not read it by default: open a file only when its trigger applies, and adopt only the parts that help.
-
-| File | Read when |
-|---|---|
-| `extras/long_runs.md` (with `extras/scripts/` and `extras/adapters/`) | Fits or the search outlive one session: hours-long evaluations, scheduler jobs, unattended runs, resuming after interruptions or usage limits |
-| `extras/planning.md` | The search needs explicit sizing: usage or compute budgets, a model and effort per direction, re-planning between meta-iterations |
-| `extras/checks.md` | A wrong result would cost more than extra rigour: claims to defend, expensive data or fits, a sealed final check |
+`assets/extras/` holds optional material kept out of the core recipes. Read a file there only if it was agreed with the user in Phase 1 (recorded in `CONTEXT.md`), or if its need arises later.

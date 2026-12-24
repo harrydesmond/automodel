@@ -13,4 +13,4 @@ Re-check flags and limits with `--help` when planning, and record what you confi
 - **Residual context:** by default a session also loads personal and parent instruction files, auto-memory, plugins, skills and MCP listings; the launcher turns these off.
 - **Limits:** a worker stopped by a usage limit is resumed by the launcher. Several accounts: one owner-only token file each, in order of preference, in `AM_CLAUDE_TOKENS`.
 - **Login on another machine:** the user runs `claude setup-token` once, in a terminal; keep the token in an owner-only file and pass it as `CLAUDE_CODE_OAUTH_TOKEN` in the job script, never printed.
-- **Usage:** `python3 <skill>/extras/scripts/usage_report.py claude --cwd <project> --since <start> [--home <CLAUDE_CONFIG_DIR of the workers>]`.
+- **Usage:** `python3 <skill>/assets/extras/scripts/usage_report.py claude --cwd <project> --since <start> [--home <CLAUDE_CONFIG_DIR of the workers>]`.

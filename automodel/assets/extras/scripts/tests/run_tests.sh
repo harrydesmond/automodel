@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Deterministic tests of launch_workers.sh, worker_status.sh and usage_report.py (no model calls, no real jobs).
-#   bash <skill>/extras/scripts/tests/run_tests.sh
+#   bash <skill>/assets/extras/scripts/tests/run_tests.sh
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); S=$HERE/..; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin"; cp "$HERE/fake_codex" "$T/bin/codex"; cp "$HERE/fake_claude" "$T/bin/claude"; chmod +x "$T/bin/codex" "$T/bin/claude"

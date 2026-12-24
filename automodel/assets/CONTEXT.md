@@ -10,6 +10,8 @@
 <One-to-three sentence description of what the model should do, why it matters, and any
 constraints on form (interpretable, closed-form, mechanistic, etc.).>
 
+**Extras in use:** <files from `assets/extras/` agreed with the user, or none>
+
 ## Problem definition
 - **Inputs:** <list of input variables, units, and expected ranges>
 - **Output:** <target variable, units, any hard constraints (e.g. must be ≥ 0, must be monotone)>
