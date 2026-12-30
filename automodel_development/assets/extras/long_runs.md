@@ -11,7 +11,7 @@ Read when fits, or the search as a whole, outlive one session: evaluations that 
 
 ## 2. Detached workers
 Each attempt is a fresh non-interactive session started by `<skill>/assets/extras/scripts/launch_workers.sh` (Claude Code or Codex; options, environment and recovery are in its header; `bash <skill>/assets/extras/scripts/tests/run_tests.sh` checks it on the host without model calls). The meta-agent stays in the user's session and reviews.
-- **Inputs** in `meta_m/`: `COMMON_PROMPT.md` (the worker brief, §4), `agent_s/DIRECTION.md`, `agents.conf` (one line per agent: id, CLI, model, effort, attempts), `done_attempt.sh` and, for scheduler jobs, `job_state.sh` (exit 0 running, 1 finished but not collected). Do not edit them during a meta-iteration: that changes the protocol for some attempts only.
+- **Inputs** in `meta_m/`: `COMMON_PROMPT.md` (the worker brief, §4), `agent_s/DIRECTION.md`, `agents.conf` (one line per agent: id, CLI, model, effort, attempts), `done_attempt.sh` and, for scheduler jobs, `job_state.sh` (exit 0 running, 1 finished but not collected). Do not edit them during a meta-iteration.
 - **Phase sessions.** With `job_state.sh`, a worker submits, writes `attempt_i/STATE.md` (pending work, how to collect it, next step) and ends its session; the launcher waits without model calls and starts a resume session when the jobs finish. Memory between attempts is the agent's `notes.md`; `exchange.md` lists components other agents may import.
 - **Isolation.** The launcher hides personal and project instruction files, memory, skills and plugins from workers. Put every rule that binds them (data access, resource limits, forbidden actions) into `meta_m/WORKER_RULES.md` and show it to the user with the permissions.
 - **Permissions.** The least the runtime supports, approved by the user: read access, writes only in the agent's own folder and the shared `tools/`, and the harness commands (flags in `adapters/`). Pilot one worker on a short task through the launcher first, and check that a write outside its folder is refused.
@@ -21,7 +21,7 @@ Each attempt is a fresh non-interactive session started by `<skill>/assets/extra
 - **Recover.** After a crash, `launch_workers.sh --reclaim meta_m`, then relaunch. First check each `.job` receipt with the scheduler; never resubmit a job whose state is uncertain.
 
 ## 3. On a cluster
-Run the launcher itself as a long job on a compute node, so workers submit and collect jobs directly and nothing depends on the user's machine (`adapters/cluster.md`). It needs the CLI on the cluster and compute nodes that reach the model API; a project tree holding only what workers need; a separate agent home without personal instructions, memory or old sessions, logged in once by the user (credential owner-only, never printed); and a job script that runs the launcher in the foreground. While it runs, the cluster tree is the authoritative copy of the run state.
+Run the launcher itself as a long job on a compute node (`adapters/cluster.md`). It needs the CLI on the cluster and compute nodes that reach the model API; a project tree holding only what workers need; a separate agent home without personal instructions, memory or old sessions, logged in once by the user (credential owner-only, never printed); and a job script that runs the launcher in the foreground. While it runs, the cluster tree is the authoritative copy of the run state.
 
 ## 4. The worker brief (`meta_m/COMMON_PROMPT.md`)
 Workers know only this, their direction and their rules. Write what they can act on, not the reasoning behind the plan, in about a page:
@@ -41,4 +41,4 @@ When several agents would write the same analysis, provide it once in `tools/` w
 ## 6. Waiting and usage
 - Never poll from a model session where a wait without model calls exists: prefer sessions that end at job boundaries, then completion notifications, then blocking waits.
 - Keep bulky output in files and print compact summaries.
-- At each review, `python3 <skill>/assets/extras/scripts/usage_report.py claude|codex --cwd <project> --since <start> [--home <worker home>]` gives calls, cached and uncached input and output per session. Record a summary line in `CONTEXT.md`. The largest lever on usage is fewer calls and smaller fixed contexts, not less caching.
+- At each review, `python3 <skill>/assets/extras/scripts/usage_report.py claude|codex --cwd <project> --since <start> [--home <worker home>]` gives calls, cached and uncached input and output per session. Record a summary line in `CONTEXT.md`.

@@ -14,9 +14,9 @@ Read when a wrong result would cost more than extra rigour. Choose each check by
 ## Baseline
 - **Evaluator tests:** known passes and failures, finite values, named populations and denominators; one implementation of the score and of each requirement, used for references and candidates alike.
 - **Building blocks:** run every operator, primitive and input in scope once through the pipeline before the search.
-- **Where the baseline fails:** residuals by region, group, limit or regime, and the error share of fixed components. Test fixed components on their own, since learned parts can compensate for their errors.
+- **Where the baseline fails:** residuals by region, group, limit or regime, and the error share of fixed components. Test fixed components on their own.
 - **Loss shares:** which rows dominate the objective, and whether a subsample objective transfers to the full data.
-- **Constraints analytically** (singular arguments, bounds) where sampling can miss them; a constant penalty for infeasible candidates creates plateaus where optimizers stop and report success.
+- **Constraints analytically** (singular arguments, bounds) where sampling can miss them; avoid a constant penalty for infeasible candidates.
 - **References:** besides the trivial baselines of `tips.md`, a strong alternative from another model family, on the same domain and target, reproduced at its declared settings.
 
 ## Iterate
@@ -26,10 +26,10 @@ Read when a wrong result would cost more than extra rigour. Choose each check by
 - **Runtime measurements:** fixed hardware, workload and warm or cold state; repeats and spread; interleave comparisons with the reference.
 - **Cross-validation warm starts:** start each fold's fit only from parameters fitted without that fold.
 - **Fixed components' assumptions:** when candidates leave a class that a fixed component assumes (locality, smoothness, sign), check that the assumption still holds before scoring them.
-- **Conditioning:** parameterise new terms so their coefficients are of order one on the training data, so bounds, starts and step sizes mean the same across candidates.
+- **Conditioning:** parameterise new terms so their coefficients are of order one on the training data.
 - **Identifiability:** flag parameters at bounds, running away or trading off; report them for finalists.
 - **Structure or flexibility:** compare a gain with the gain from recalibrating the parent alone and with its uncertainty; label convergence, recalibration and execution gains as such, not as structural discoveries.
-- **Surroundings:** test every finalist on the agreed surrounding domain and limits; flexible parts can blow up just outside the fitted domain.
+- **Surroundings:** test every finalist on the agreed surrounding domain and limits.
 
 ## Finalize
 - **Stress the claims** with a fresh sample and targeted boundary, endpoint and singularity checks; label sampled accuracy as such.
