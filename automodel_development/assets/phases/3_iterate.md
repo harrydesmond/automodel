@@ -29,7 +29,7 @@ Launch **S sub-agents in parallel**. Each agent writes exclusively within its ow
 Provide each sub-agent with:
 
 - If `m = 1`, the baseline model file; if `m > 1`, a valid model worth pursuing (balance exploration and exploitation: the best of this agent's lineage, of another's, or overall) + the path to its `evaluation.md`;
-- A distinct hypothesis or search direction (ensure agents don't duplicate effort); from `m = 2`, recombining compatible components of different agents can be one. From then on, if `S ≥ 3`, also keep one agent off the best model so far: it starts from the baseline or another lineage and tests inputs and interactions that earlier screening dismissed;
+- A distinct hypothesis or search direction (ensure agents don't duplicate effort); from `m = 2`, recombining compatible components of different agents can be one;
 - Access to the earlier meta-iterations' results of all agents, with permission to import their components;
 - Any relevant material from the skill's `references/` folder, and the **same** evaluation protocol/script — train on `train.X`, evaluate on both `train.X` and `validation.X` (or what applies, e.g. cross-validation), log all metrics;
 - The instruction to **run each fit and evaluation to completion and write its results before returning** — do not background a long job and end the turn (unless `long_runs.md` is in use).
