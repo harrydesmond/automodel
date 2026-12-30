@@ -24,15 +24,15 @@ Read `CONTEXT.md` to restore context. Then:
 For each meta-iteration `m = 1 … M`:
 
 ### 1. Spawn sub-agents
-Launch **S sub-agents in parallel**. Each agent writes exclusively within its own `meta_m/agent_s/` directory to avoid file conflicts. When directions differ in difficulty or the user has a usage budget, recommend a model and effort for each: stronger where diagnosis is hard, cheaper where the work is mechanical.
+Launch **S sub-agents in parallel**. Each agent writes exclusively within its own `meta_m/agent_s/` directory. When directions differ in difficulty or the user has a usage budget, recommend a model and effort for each: stronger where diagnosis is hard, cheaper where the work is mechanical.
 
 Provide each sub-agent with:
 
 - If `m = 1`, the baseline model file; if `m > 1`, a valid model worth pursuing (balance exploration and exploitation: the best of this agent's lineage, of another's, or overall) + the path to its `evaluation.md`;
 - A distinct hypothesis or search direction (ensure agents don't duplicate effort); from `m = 2`, recombining compatible components of different agents can be one. From then on, if `S ≥ 3`, also keep one agent off the best model so far: it starts from the baseline or another lineage and tests inputs and interactions that earlier screening dismissed;
 - Access to the earlier meta-iterations' results of all agents, with permission to import their components;
-- Any relevant material from the skill's `references/` folder, and the **same** evaluation protocol/script — train on `train.X`, evaluate on both `train.X` and `validation.X` (or what applies, e.g. cross-validation), log all metrics — so results are comparable across agents;
-- The instruction to **run each fit and evaluation to completion and write its results before returning** — do not background a long job and end the turn, which leaves work unharvested and processes orphaned (unless `long_runs.md` is in use).
+- Any relevant material from the skill's `references/` folder, and the **same** evaluation protocol/script — train on `train.X`, evaluate on both `train.X` and `validation.X` (or what applies, e.g. cross-validation), log all metrics;
+- The instruction to **run each fit and evaluation to completion and write its results before returning** — do not background a long job and end the turn (unless `long_runs.md` is in use).
 
 ### 2. Sub-agent inner loop (I iterations each)
 Each sub-agent, for `i = 1 … I`:
@@ -48,7 +48,7 @@ Once all S agents complete their I iterations:
 
 - Discard any agent that returned without complete written results (crashed, wrote NaNs, or left a job unfinished) as a dead lineage — do not compare it — and clean up any orphaned processes it left behind;
 - Review each surviving agent's `evaluation.md` to shortlist the best-performing models across all attempts and agents;
-- Before declaring a winner, have one sub-agent refit the shortlist through the common evaluation protocol, from each model's optimum and from fresh starts, and return a compact table that flags unconverged fits: point estimates from differing fit settings are not directly comparable;
+- Before declaring a winner, have one sub-agent refit the shortlist through the common evaluation protocol, from each model's optimum and from fresh starts, and return a compact table that flags unconverged fits;
 - Treat gaps within the score's variation (across folds or resamples) as ties and keep the simplest tied model. Count as parameters all numbers chosen with the data, fitted or set by hand;
 - Identify which structural changes improved performance and which didn't;
 - If something did not run as intended, fix it or tell the user before continuing (the one reason to involve the user here);
@@ -72,7 +72,7 @@ Present:
 
 Ask the user:
 
-- **Continue iterating?** → return to Setup above, choosing new M/S/I; increment meta-iteration index to `M+1` to avoid overwriting previous logs. Ensure `CONTEXT.md` captures the state needed to plan the next batch; if the last batch returned bulky output into the conversation, **suggest compacting** before starting;
+- **Continue iterating?** → return to Setup above, choosing new M/S/I; increment meta-iteration index to `M+1`. Ensure `CONTEXT.md` captures the state needed to plan the next batch; if the last batch returned bulky output into the conversation, **suggest compacting** before starting;
 - **Satisfied with validation performance?** → proceed to Phase 4 — Finalize.
 
 ---

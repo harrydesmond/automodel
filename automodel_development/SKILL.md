@@ -38,7 +38,6 @@ Whatever agents must not violate (held-out data, split hygiene, budgets, hard co
    # PowerShell
    pwsh scripts/read_phases.ps1
    ```
-   The frontmatter `entry`, `exit`, and `description` fields are sufficient to identify the applicable phase without loading full recipes into context.
 4. Once the applicable phase is confirmed, load and follow its full recipe (`assets/phases/<N>_<name>.md`).
 
 ## References

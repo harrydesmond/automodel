@@ -14,7 +14,7 @@ exit: Baseline model defined; end-to-end pipeline verified by sub-agent; CONTEXT
 ### 1. Baseline model
 Program a first, intentionally simple model in a `model.X` file (`X` = `.py`, `.m`, `.r`, etc.). The goal is a working skeleton, not a good model.
 
-- Accept parameters as an explicit function argument with reasonable defaults — this makes it easy for the optimization routine to sweep parameter values without changing the call signature.
+- Accept parameters as an explicit function argument with reasonable defaults.
 - Implement companion file(s) to train/calibrate and evaluate the model.
 - **Inherited models.** If the search starts from a model calibrated elsewhere, refit its parameters on this training data and use that version as the baseline. If the user wants the original values as a reference, report that comparison too.
 
@@ -23,8 +23,6 @@ Program a first, intentionally simple model in a `model.X` file (`X` = `.py`, `.
 - Train/calibrate the model using the optimization routine
 - Generate predictions
 - Log all metrics (including run-time and memory)
-
-This step is critical: it confirms that sub-agents can read/write files and execute code *before* the iterative loop begins.
 
 ### 3. Sanity check
 Verify:
