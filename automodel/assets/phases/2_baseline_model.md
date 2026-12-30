@@ -16,7 +16,7 @@ Program a first, intentionally simple model in a `model.X` file (`X` = `.py`, `.
 
 - Accept parameters as an explicit function argument with reasonable defaults — this makes it easy for the optimization routine to sweep parameter values without changing the call signature.
 - Implement companion file(s) to train/calibrate and evaluate the model.
-- **Inherited models.** If the search starts from a model calibrated elsewhere, refit its parameters on this training data and use that version as the baseline, so that a gain from recalibration is not credited to structure. If the user wants the original values as a reference, report that comparison too.
+- **Inherited models.** If the search starts from a model calibrated elsewhere, refit its parameters on this training data and use that version as the baseline. If the user wants the original values as a reference, report that comparison too.
 
 ### 2. End-to-end test via sub-agent
 **Use a sub-agent** to run the full pipeline on a small data subset:

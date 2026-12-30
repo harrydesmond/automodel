@@ -29,7 +29,7 @@ Launch **S sub-agents in parallel**. Each agent writes exclusively within its ow
 Provide each sub-agent with:
 
 - If `m = 1`, the baseline model file; if `m > 1`, a valid model worth pursuing (balance exploration and exploitation: the best of this agent's lineage, of another's, or overall) + the path to its `evaluation.md`;
-- A distinct hypothesis or search direction (ensure agents don't duplicate effort); from `m = 2`, recombining compatible components of different agents can be one;
+- A distinct hypothesis or search direction (ensure agents don't duplicate effort); from `m = 2`, recombining compatible components of different agents can be one. From then on, if `S ≥ 3`, also keep one agent off the best model so far: it starts from the baseline or another lineage and tests inputs and interactions that earlier screening dismissed;
 - Access to the earlier meta-iterations' results of all agents, with permission to import their components;
 - Any relevant material from the skill's `references/` folder, and the **same** evaluation protocol/script — train on `train.X`, evaluate on both `train.X` and `validation.X` (or what applies, e.g. cross-validation), log all metrics — so results are comparable across agents;
 - The instruction to **run each fit and evaluation to completion and write its results before returning** — do not background a long job and end the turn, which leaves work unharvested and processes orphaned (unless `long_runs.md` is in use).
@@ -40,7 +40,7 @@ Each sub-agent, for `i = 1 … I`:
 1. Plan a *structural* modification to the model — at the level of equations or code functions (e.g. new terms, different functional form, changed layers), based on the previous attempt's evaluation results, in particular where it fits worst (residual structure, worst region/subgroup);
 2. Implement the modified model in `meta_m/agent_s/attempt_i/model.X`, making sure that it is commented in a clear and complete way, to document your planned choices;
 3. Train/calibrate on `train.X` using the optimization routine, and record the fit's stop reason: a fit stopped by its iteration cap is not yet a negative result;
-4. Evaluate with the shared protocol; store results in `meta_m/agent_s/attempt_i/evaluation.md`, with where the model fits worst and anything that did not run as intended;
+4. Evaluate with the shared protocol; store results in `meta_m/agent_s/attempt_i/evaluation.md`, and note there the region or subgroup where the model fits worst and anything that did not run as intended;
 5. Proceed to next iteration.
 
 ### 3. Meta-iteration review (no user involvement)
@@ -49,7 +49,7 @@ Once all S agents complete their I iterations:
 - Discard any agent that returned without complete written results (crashed, wrote NaNs, or left a job unfinished) as a dead lineage — do not compare it — and clean up any orphaned processes it left behind;
 - Review each surviving agent's `evaluation.md` to shortlist the best-performing models across all attempts and agents;
 - Before declaring a winner, have one sub-agent refit the shortlist through the common evaluation protocol, from each model's optimum and from fresh starts, and return a compact table that flags unconverged fits: point estimates from differing fit settings are not directly comparable;
-- Treat gaps within the score's variation (across folds or resamples) as ties and keep the simplest tied model, since the best of many scores flatters its model. Count as parameters all numbers chosen with the data, fitted or set by hand;
+- Treat gaps within the score's variation (across folds or resamples) as ties and keep the simplest tied model. Count as parameters all numbers chosen with the data, fitted or set by hand;
 - Identify which structural changes improved performance and which didn't;
 - If something did not run as intended, fix it or tell the user before continuing (the one reason to involve the user here);
 - Formulate hypotheses for the next meta-iteration; ensure next-iteration agent prompts cover non-overlapping search directions.
@@ -68,7 +68,7 @@ Present:
 
 - Plots of training and validation performance of the best model found at each meta-iteration;
 - Summary of structural changes that drove improvements;
-- What another meta-iteration would cost.
+- Whether the last meta-iteration still improved the score beyond ties, and what another would cost.
 
 Ask the user:
 

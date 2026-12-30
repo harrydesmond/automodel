@@ -6,7 +6,7 @@ Re-check flags and limits with `--help` when planning, and record what you confi
 - The Agent tool, with each agent's `model` and `effort` as agreed for its direction; launch a meta-iteration's agents in one message, in the background, and resume a stopped one with SendMessage. Sub-agents receive the personal and project `CLAUDE.md` files whatever their brief.
 - In-session agents share the orchestrator's shell access, so harness-only fitting rests on the brief: at the review, check their executed commands (`subagents/*.jsonl` in the session's folder) against the harness records.
 - A usage-limit stop ends all running sub-agents at once: after the reset, collect pending jobs, then resume each with SendMessage.
-- A foreground command blocks for at most 10 min, so a long wait is a harness command that blocks about 9.5 min and reports the job's state, repeated.
+- A long wait is a harness command that blocks and reports the job's state, repeated. Keep each wait under the prompt cache limit in a sub-agent (normally 5 min) and under the 10-min command limit in the main session.
 
 ## Detached workers (`../long_runs.md`)
 - **Command:** `claude -p "<prompt>" --model <model> --effort <level>` with the approved permission flags in `AM_CLAUDE_FLAGS`: `--permission-mode default` (a headless session is refused anything not allowed) with `--allowedTools` rules for reading, the write roots (`Edit(<dir>/**)` covers writes; the launcher turns `{agent_dir}` into each worker's folder) and the harness commands, e.g. `'Bash(python3:*)'`. Compound shell commands need every part allowed. `bypassPermissions` only with the user's explicit approval.

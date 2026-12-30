@@ -3,8 +3,8 @@
 Re-check flags and limits with `--help` and the exposed tools when planning, and record what you confirmed in `CONTEXT.md`.
 
 ## In-session agents
-- Spawn search workers with the written brief and no forked history, as new agents each meta-iteration: full-history forks carry the orchestrator's context into every worker, which costs input and couples directions. Spawned agents receive the personal and project `AGENTS.md`.
-- Waiting: tools discourage blocking waits over about a minute, and workers keep short sleeps whatever the prompt says; almost all repeated input is cached. An orchestrator waiting for its agents uses `wait_agent` timeouts near the maximum.
+- Spawn search workers with the written brief and no forked history, as new agents each meta-iteration. Spawned agents receive the personal and project `AGENTS.md`.
+- An orchestrator waiting for its agents uses `wait_agent` timeouts near the maximum.
 
 ## Detached workers (`../long_runs.md`)
 - **Command:** `codex exec -m <model> -c 'model_reasoning_effort="<effort>"' -C <project> -o <reply> "<prompt>" < /dev/null`. With `-s workspace-write` (the launcher's default) the network is off and background processes die with their command: fine for evaluations run in the foreground; scheduler submission needs the wider permissions the user approves (`AM_CODEX_FLAGS`).
