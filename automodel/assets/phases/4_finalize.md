@@ -22,7 +22,7 @@ The **test** is the external check agreed in Phase 1: evaluation on `test.X`, or
 Then evaluate both, once. Report all metrics defined in Phase 1 (including run-time and memory) and the gain with its uncertainty. If the gain over the refitted baseline falls short, deliver the refitted baseline instead; if it is below about two standard errors, report it as unconfirmed. Either way, keep the parameters used in the test.
 
 ### 3. Decide
-- If the test comes out significantly worse than the search suggested: discuss with the user whether to return to Phase 3 — Iterate. **If you do, do not keep re-using the same test** — each repeated peek erodes its independence and reintroduces the overfitting it was meant to catch. Advise the user to obtain fresh data, or a fresh test, before iterating further.
+- If the test comes out significantly worse than the search suggested: discuss with the user whether to return to Phase 3 — Iterate. **If you do, do not keep re-using the same test.** Advise the user to obtain fresh data, or a fresh test, before iterating further.
 - If the test is acceptable: finalize.
 
 ## Context dump (end of phase)
